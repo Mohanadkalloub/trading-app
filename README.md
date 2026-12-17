@@ -124,7 +124,7 @@ apps/mobile       Expo Router app (same backend, same core)
 
 ## Decisions and trade-offs
 
-**One core, two thin apps.** The brief preferred React Native, with cross-platform as a bonus. Everything
+**One core, two thin apps.** Everything
 that isn't UI lives in `packages/core`: the socket client, the stores, the data hooks, the chart maths, the
 theme tokens. The mobile and web apps are thin UI layers over it and inject what differs (API URL, storage,
 how "app is hidden" is detected). Adding a platform means writing screens, not re-implementing real-time logic.

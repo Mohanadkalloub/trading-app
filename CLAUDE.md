@@ -7,7 +7,7 @@ Read this before changing anything. It is the contract between humans and agents
 
 A live stock-tracking app: a stock list with streaming prices, a detail screen with a historical chart
 (1D → 5Y), and a persistent watchlist. Mock backend, real protocol. Cross-platform: the React Native app is
-the primary deliverable (the team's stated preference) and the web app shares the same core.
+the primary deliverable and the web app shares the same core.
 
 ```
 packages/shared   API contract: domain types + WebSocket protocol + runtime validators
