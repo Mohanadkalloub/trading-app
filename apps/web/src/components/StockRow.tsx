@@ -1,7 +1,7 @@
 'use client';
 
-import { useQuote } from '@ticker/core';
-import type { Stock } from '@ticker/shared';
+import { useQuote } from '@trading-app/core';
+import type { Stock } from '@trading-app/shared';
 import Link from 'next/link';
 import { memo } from 'react';
 import { StarButton } from './StarButton';

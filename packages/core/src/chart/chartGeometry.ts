@@ -1,4 +1,4 @@
-import type { HistoryPoint } from '@ticker/shared';
+import type { HistoryPoint } from '@trading-app/shared';
 
 export interface ChartGeometry {
   line: string;

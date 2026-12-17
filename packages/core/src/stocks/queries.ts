@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import { RANGE_CONFIG, type Range } from '@ticker/shared';
+import { RANGE_CONFIG, type Range } from '@trading-app/shared';
 import { useQuotesStore } from '../live/quotesStore';
 import type { StocksApi } from './api';
 

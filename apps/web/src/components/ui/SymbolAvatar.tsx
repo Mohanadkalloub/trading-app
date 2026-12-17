@@ -1,4 +1,4 @@
-import { symbolColor } from '@ticker/core';
+import { symbolColor } from '@trading-app/core';
 import styles from './ui.module.css';
 
 /** Logo placeholder: we have no licensed logos, so a stable coloured monogram. */

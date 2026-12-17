@@ -1,6 +1,6 @@
 'use client';
 
-import { useConnectionStatus } from '@ticker/core';
+import { useConnectionStatus } from '@trading-app/core';
 import styles from './ui/ui.module.css';
 
 const LABEL = {

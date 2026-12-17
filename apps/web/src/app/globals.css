@@ -1,4 +1,4 @@
-/* Colour tokens (--color-*) and color-scheme come from @ticker/core via src/lib/theme.ts. */
+/* Colour tokens (--color-*) and color-scheme come from @trading-app/core via src/lib/theme.ts. */
 :root {
   --space-1: 4px;
   --space-2: 8px;

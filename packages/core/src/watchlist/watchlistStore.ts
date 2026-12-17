@@ -28,7 +28,7 @@ export function createWatchlistStore(storage: () => StateStorage, options: { ski
         remove: (symbol) => set((s) => ({ symbols: s.symbols.filter((x) => x !== symbol) })),
       }),
       {
-        name: 'ticker.watchlist',
+        name: 'trading-app.watchlist',
         version: 1,
         storage: createJSONStorage(storage),
         partialize: (s) => ({ symbols: s.symbols }),

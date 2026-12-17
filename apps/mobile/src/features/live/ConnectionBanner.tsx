@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radius, spacing, typography } from '@/ui/theme';
-import { useConnectionStatus } from '@ticker/core';
+import { useConnectionStatus } from '@trading-app/core';
 
 const LABEL = {
   idle: 'Offline',

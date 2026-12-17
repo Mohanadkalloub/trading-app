@@ -1,7 +1,7 @@
 'use client';
 
-import { buildChartGeometry, formatPointTime, formatPrice } from '@ticker/core';
-import type { HistoryPoint, Range } from '@ticker/shared';
+import { buildChartGeometry, formatPointTime, formatPrice } from '@trading-app/core';
+import type { HistoryPoint, Range } from '@trading-app/shared';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import styles from './PriceChart.module.css';
 
@@ -19,7 +19,7 @@ interface Props {
 
 /**
  * Area chart with inspection by mouse, touch and keyboard (←/→, Shift for
- * bigger steps, Home/End, Esc). Geometry comes from @ticker/core, the same
+ * bigger steps, Home/End, Esc). Geometry comes from @trading-app/core, the same
  * maths the mobile chart uses.
  */
 export function PriceChart({ points, range, color, height = 320, baseline, onScrub }: Props) {

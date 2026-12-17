@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { createWatchlistStore, memoryStorage } from '@ticker/core';
+import { createWatchlistStore, memoryStorage } from '@trading-app/core';
 
 // skipHydration: the server renders an empty watchlist, so the client must too
 // on its first render. <Providers> rehydrates from localStorage after mount.

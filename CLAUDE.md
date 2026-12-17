@@ -1,4 +1,4 @@
-# Ticker — project memory for AI agents
+# Trading App — project memory for AI agents
 
 Read this before changing anything. It is the contract between humans and agents working in this repo.
 (`AGENTS.md` points here so Cursor, Codex and other tools get the same rules.)
@@ -19,16 +19,16 @@ apps/mobile       Expo SDK 58 / React Native app
 
 ## Commands (run from the repo root)
 
-| Task                                   | Command                                        |
-| -------------------------------------- | ---------------------------------------------- |
-| Backend (always, in its own terminal)  | `npm run server`                               |
-| Web app (http://localhost:3000)        | `npm run web`                                  |
-| Mobile app (Expo, own terminal)        | `npm run mobile`                               |
-| Everything CI runs                     | `npm run verify`                               |
-| End-to-end check of the web app        | `npm run build && npm run e2e`                 |
-| Tests for one workspace                | `npm test -w @ticker/core` (or server, shared) |
-| Add an Expo/native dependency          | `cd apps/mobile && npx expo install <pkg>`     |
-| Next.js docs for the installed version | `node_modules/next/dist/docs/`                 |
+| Task                                   | Command                                             |
+| -------------------------------------- | --------------------------------------------------- |
+| Backend (always, in its own terminal)  | `npm run server`                                    |
+| Web app (http://localhost:3000)        | `npm run web`                                       |
+| Mobile app (Expo, own terminal)        | `npm run mobile`                                    |
+| Everything CI runs                     | `npm run verify`                                    |
+| End-to-end check of the web app        | `npm run build && npm run e2e`                      |
+| Tests for one workspace                | `npm test -w @trading-app/core` (or server, shared) |
+| Add an Expo/native dependency          | `cd apps/mobile && npx expo install <pkg>`          |
+| Next.js docs for the installed version | `node_modules/next/dist/docs/`                      |
 
 ## Definition of done
 
@@ -58,13 +58,13 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
    hooks, maths, formatting, tokens) goes in core with a Vitest test. Core must not import react-native,
    expo or next; platform differences (URL, storage, lifecycle) are injected by the app.
 7. **Routes are thin.** `src/app/` (both apps) only composes components. In `apps/web`, anything that
-   streams is a client component; server components must import tokens via `@ticker/core/tokens`,
-   never the `@ticker/core` barrel (it contains client-only React code).
+   streams is a client component; server components must import tokens via `@trading-app/core/tokens`,
+   never the `@trading-app/core` barrel (it contains client-only React code).
 
 ## Code conventions
 
 - TypeScript strict + `noUncheckedIndexedAccess`. No `any`; prefer `unknown` + a guard.
-- Colours come from `@ticker/core` tokens (web: `var(--color-*)` CSS properties; mobile: `src/ui/theme.ts`).
+- Colours come from `@trading-app/core` tokens (web: `var(--color-*)` CSS properties; mobile: `src/ui/theme.ts`).
   No hex codes in components. Every token must exist in both `darkColors` and `lightColors` (a test enforces it).
 - Web components never branch on the theme: use CSS variables. In SVG, apply them via `style`
   (`style={{ stroke: 'var(--color-up)' }}`), because presentation attributes don't resolve `var()`.
@@ -88,8 +88,8 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - **No nested pressables.** A button inside a button renders `<button>` in `<button>` on web (a dev-mode
   error) and confuses screen readers. Put secondary actions (the star) _beside_ the row's pressable.
 - **Don't run Expo under `concurrently`.** It loses its TTY: no QR code and no `a`/`i` shortcuts.
-- **Next server components + barrel files:** importing `@ticker/core` from `layout.tsx` pulled client-only
-  React code into a server component and broke the build. Use the `@ticker/core/tokens` entry point.
+- **Next server components + barrel files:** importing `@trading-app/core` from `layout.tsx` pulled client-only
+  React code into a server component and broke the build. Use the `@trading-app/core/tokens` entry point.
 - **Persisted stores on web must skip hydration** and rehydrate after mount, or server and client HTML differ.
   Use `useWatchlistHydrated()` before treating an empty watchlist as empty.
 - **Theme is set before React runs** (inline script in `layout.tsx`), so `<html>` has

@@ -1,4 +1,4 @@
-import { darkColors, lightColors } from '@ticker/core/tokens';
+import { darkColors, lightColors } from '@trading-app/core/tokens';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/AppShell';
@@ -7,7 +7,7 @@ import { themeCss, themeInitScript } from '@/lib/theme';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Ticker — live markets', template: '%s · Ticker' },
+  title: { default: 'Trading App — live markets', template: '%s · Trading App' },
   description: 'Live stock prices, historical charts and a personal watchlist.',
 };
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // The init script sets data-theme before hydration, so React must not complain about it.
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Theme tokens for both palettes, generated from @ticker/core. */}
+        {/* Theme tokens for both palettes, generated from @trading-app/core. */}
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

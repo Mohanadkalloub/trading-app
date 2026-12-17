@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Ticker",
-    "slug": "ticker",
+    "name": "Trading App",
+    "slug": "trading-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,7 +21,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "ticker",
+    "scheme": "tradingapp",
     "backgroundColor": "#0B0E14",
     "plugins": ["expo-router"],
     "experiments": {

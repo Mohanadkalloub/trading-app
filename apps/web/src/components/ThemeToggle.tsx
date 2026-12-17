@@ -1,6 +1,6 @@
 'use client';
 
-import type { ThemeName } from '@ticker/core/tokens';
+import type { ThemeName } from '@trading-app/core/tokens';
 import { useSyncExternalStore } from 'react';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 import { MoonIcon, SunIcon } from './ui/icons';

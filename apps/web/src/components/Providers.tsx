@@ -1,7 +1,7 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LiveFeedProvider, type Lifecycle } from '@ticker/core';
+import { LiveFeedProvider, type Lifecycle } from '@trading-app/core';
 import { useEffect, useState, type ReactNode } from 'react';
 import { WS_URL } from '@/lib/config';
 import { useWatchlistStore } from '@/lib/watchlist';

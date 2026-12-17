@@ -10,8 +10,8 @@ import {
   useLiveSubscription,
   useQuote,
   withLivePrice,
-} from '@ticker/core';
-import { RANGES, type Range } from '@ticker/shared';
+} from '@trading-app/core';
+import { RANGES, type Range } from '@trading-app/shared';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useHistory, useStock } from '@/lib/stocks';

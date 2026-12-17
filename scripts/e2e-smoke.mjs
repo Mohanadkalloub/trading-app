@@ -47,8 +47,8 @@ async function waitFor(url, timeoutMs = 30_000) {
   throw new Error(`${url} did not start within ${timeoutMs / 1000}s`);
 }
 
-const stopServer = run(['start', '-w', '@ticker/server'], { PORT: '4000', MOCK_LATENCY_MS: '0' });
-const stopWeb = run(['start', '-w', '@ticker/web']);
+const stopServer = run(['start', '-w', '@trading-app/server'], { PORT: '4000', MOCK_LATENCY_MS: '0' });
+const stopWeb = run(['start', '-w', '@trading-app/web']);
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,

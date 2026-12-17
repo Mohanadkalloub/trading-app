@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Quote } from '@ticker/shared';
+import type { Quote } from '@trading-app/shared';
 import { PriceSocket, type ConnectionStatus, type SocketLike } from './PriceSocket';
 
 class FakeSocket implements SocketLike {

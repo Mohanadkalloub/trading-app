@@ -11,7 +11,7 @@ const lan = Object.values(networkInterfaces())
   .flat()
   .find((i) => i && i.family === 'IPv4' && !i.internal)?.address;
 
-console.log(`Ticker mock server running
+console.log(`Trading App mock server running
   REST  http://localhost:${app.port}/api/stocks
   WS    ws://localhost:${app.port}/ws${lan ? `\n  LAN   http://${lan}:${app.port} (use this from a physical phone)` : ''}
   tick=${tickMs}ms latency=${latencyMs}ms`);

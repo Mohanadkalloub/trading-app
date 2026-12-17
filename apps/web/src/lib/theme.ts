@@ -1,8 +1,8 @@
-import { themes, type ThemeName } from '@ticker/core/tokens';
+import { themes, type ThemeName } from '@trading-app/core/tokens';
 
 /** Server-safe theme helpers (no React, no browser APIs at import time). */
 
-export const THEME_STORAGE_KEY = 'ticker.theme';
+export const THEME_STORAGE_KEY = 'trading-app.theme';
 
 const toVar = (name: string) => `--color-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 

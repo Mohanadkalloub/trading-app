@@ -1,5 +1,5 @@
 {
-  "name": "@ticker/server",
+  "name": "@trading-app/server",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ticker/shared": "*",
+    "@trading-app/shared": "*",
     "ws": "^8.23.3"
   },
   "devDependencies": {

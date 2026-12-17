@@ -1,7 +1,7 @@
 'use client';
 
-import { useLiveSubscription, useQuote } from '@ticker/core';
-import type { Stock } from '@ticker/shared';
+import { useLiveSubscription, useQuote } from '@trading-app/core';
+import type { Stock } from '@trading-app/shared';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useStocks } from '@/lib/stocks';

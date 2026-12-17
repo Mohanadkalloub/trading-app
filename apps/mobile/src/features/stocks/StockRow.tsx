@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Stock } from '@ticker/shared';
-import { useQuote } from '@ticker/core';
+import type { Stock } from '@trading-app/shared';
+import { useQuote } from '@trading-app/core';
 import { StarButton } from '@/features/watchlist/StarButton';
 import { ChangePill } from '@/ui/ChangePill';
 import { FlashingPrice } from '@/ui/FlashingPrice';

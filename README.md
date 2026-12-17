@@ -1,4 +1,4 @@
-# Ticker
+# Trading App
 
 A small, real-time trading app: live prices over a WebSocket, historical charts from 1D to 5Y, and a
 persistent watchlist.
@@ -88,12 +88,12 @@ apps/mobile       Expo Router app (same backend, same core)
   └──────┬───────┘                                                 │ simulator │
          │ uses                                                    └───────────┘
   ┌──────▼──────────────────────────────────────────────┐
-  │ @ticker/core  PriceSocket · quotes store · queries  │
+  │ @trading-app/core  PriceSocket · quotes store · queries  │
   │               watchlist store · chart geometry      │
   └──────┬──────────────────────────────────────────────┘
          │ uses
   ┌──────▼────────┐
-  │ @ticker/shared│  types + protocol + validators (also used by the server)
+  │ @trading-app/shared│  types + protocol + validators (also used by the server)
   └───────────────┘
 ```
 
@@ -160,7 +160,7 @@ indicators or zoom/pan (then: Lightweight Charts on web).
 "open in new tab" work), `aria-pressed` stars, a keyboard-operable chart (`role="slider"` with a spoken
 value), visible focus rings, and `prefers-reduced-motion` respected. No nested interactive elements.
 
-**CSS Modules + design tokens.** Colours are defined once in `@ticker/core` (a dark and a light palette,
+**CSS Modules + design tokens.** Colours are defined once in `@trading-app/core` (a dark and a light palette,
 with a test that keeps their keys identical) and turned into CSS custom properties, so web and mobile can't
 drift apart. Theming is just swapping `data-theme` on `<html>`: no component knows which theme is active.
 A tiny inline script applies the saved theme before first paint, which avoids the classic flash of the

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RANGES } from '@ticker/shared';
+import { RANGES } from '@trading-app/shared';
 import { Market } from './market';
 import { createRng } from './random';
 

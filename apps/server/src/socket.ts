@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { parseClientMessage, WS_PATH, type Quote, type ServerMessage } from '@ticker/shared';
+import { parseClientMessage, WS_PATH, type Quote, type ServerMessage } from '@trading-app/shared';
 import type { Market } from './market';
 
 const HEARTBEAT_MS = 30_000;

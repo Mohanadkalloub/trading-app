@@ -1,5 +1,5 @@
 {
-  "name": "@ticker/web",
+  "name": "@trading-app/web",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
-    "@ticker/core": "*",
-    "@ticker/shared": "*",
+    "@trading-app/core": "*",
+    "@trading-app/shared": "*",
     "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",

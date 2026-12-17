@@ -1,6 +1,6 @@
 'use client';
 
-import { useLiveSubscription } from '@ticker/core';
+import { useLiveSubscription } from '@trading-app/core';
 import { usePathname } from 'next/navigation';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useStocks } from '@/lib/stocks';

@@ -20,9 +20,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell} data-view={view}>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="Ticker home">
+        <Link href="/" className={styles.brand} aria-label="Trading App home">
           <LogoIcon />
-          <span>Ticker</span>
+          <span>Trading App</span>
         </Link>
         <div className={styles.actions}>
           <ConnectionBadge />
