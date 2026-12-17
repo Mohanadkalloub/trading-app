@@ -189,3 +189,5 @@ what the AI got wrong and how each mistake was caught — is in **[docs/AI_WORKF
 ---
 
 Market data in this app is simulated and for demonstration only.
+
+**Mohanad Kalloub** · [kalloubmohanad1@gmail.com]

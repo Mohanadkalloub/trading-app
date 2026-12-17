@@ -84,3 +84,20 @@ of the definition of done in `CLAUDE.md`.
 - **Vitest** (shared, core, server).
 - **Playwright + headless Chrome** — end-to-end check of the web build, desktop and phone viewports.
 - **GitHub Actions** — the same `npm run verify` on every push.
+
+## Running it on my own machine
+
+I set the project up from scratch on Windows 11 (Node 26, VS Code, Android Studio emulator) to make sure a
+reviewer can run it the same way. That surfaced real issues no CI run would have caught:
+
+- **One-command dev script hid Expo's QR code and shortcuts.** Running Expo under `concurrently` takes away
+  its interactive terminal. I split it into `npm run server` + `npm run mobile` and updated the README.
+- **A dev-only error on web:** `<button>` cannot contain a nested `<button>`. The star sat inside the row's
+  pressable. Production builds don't show this warning, so the E2E test missed it; running in dev mode
+  caught it. The star is now a sibling of the row.
+- **Line endings.** Git on Windows converted files to CRLF, which made Prettier's check fail. Added
+  `.gitattributes` to enforce LF on every platform.
+- **Emulator setup.** Expo Go on the emulator was outdated and Expo upgraded it automatically; a fresh
+  Android image needed a few minutes on first boot before it was responsive.
+- **Clarifying the brief.** The task didn't name a platform, and the role is frontend. I asked the team which
+  they preferred and, while waiting, built the web app on top of the same core so either answer is covered.
