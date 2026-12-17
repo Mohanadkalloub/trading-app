@@ -10,13 +10,15 @@
     "web": "npm run dev -w @trading-app/web",
     "mobile": "npm run start -w @trading-app/mobile",
     "build": "npm run build -w @trading-app/web",
+    "build:mobile": "npm run build:web -w @trading-app/mobile",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "verify": "npm run format:check && npm run typecheck && npm run lint && npm test",
-    "e2e": "node scripts/e2e-smoke.mjs"
+    "e2e": "node scripts/e2e-smoke.mjs",
+    "e2e:mobile": "node scripts/e2e-mobile.mjs"
   },
   "engines": {
     "node": ">=20"
