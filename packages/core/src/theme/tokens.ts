@@ -47,8 +47,24 @@ export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as cons
 
 export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const;
 
-export const trendColor = (value: number) =>
-  value > 0 ? colors.up : value < 0 ? colors.down : colors.textMuted;
+/** Trend colour from a given palette (up / down / flat). */
+export const trendColorOf = (palette: ColorTokens, value: number) =>
+  value > 0 ? palette.up : value < 0 ? palette.down : palette.textMuted;
+
+/** Trend colour from the default (dark) palette. */
+export const trendColor = (value: number) => trendColorOf(colors, value);
+
+/**
+ * The active theme: the user's explicit choice if any, otherwise the OS
+ * setting, otherwise dark (the app's original look).
+ */
+export function resolveTheme(
+  preference: ThemeName | null | undefined,
+  system: string | null | undefined,
+): ThemeName {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return system === 'light' ? 'light' : 'dark';
+}
 
 const AVATAR_PALETTE = [
   '#6C8CFF',
