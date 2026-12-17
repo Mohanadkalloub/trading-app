@@ -6,15 +6,15 @@ Read this before changing anything. It is the contract between humans and agents
 ## What this is
 
 A live stock-tracking app: a stock list with streaming prices, a detail screen with a historical chart
-(1D → 5Y), and a persistent watchlist. Mock backend, real protocol. The web app is the main deliverable;
-the mobile app proves the shared core works across platforms.
+(1D → 5Y), and a persistent watchlist. Mock backend, real protocol. Cross-platform: the React Native app is
+the primary deliverable (the team's stated preference) and the web app shares the same core.
 
 ```
 packages/shared   API contract: domain types + WebSocket protocol + runtime validators
 packages/core     Client logic shared by web + mobile (feed, stores, queries, chart maths, tokens)
 apps/server       Node mock backend: REST (history, metadata) + WebSocket (live quotes)
-apps/web          Next.js 16 App Router (main deliverable)
-apps/mobile       Expo SDK 58 / React Native app
+apps/web          Next.js 16 App Router
+apps/mobile       Expo SDK 58 / React Native app (primary deliverable)
 ```
 
 ## Commands (run from the repo root)
@@ -25,7 +25,8 @@ apps/mobile       Expo SDK 58 / React Native app
 | Web app (http://localhost:3000)        | `npm run web`                                       |
 | Mobile app (Expo, own terminal)        | `npm run mobile`                                    |
 | Everything CI runs                     | `npm run verify`                                    |
-| End-to-end check of the web app        | `npm run build && npm run e2e`                      |
+| End-to-end, mobile app                 | `npm run build:mobile && npm run e2e:mobile`        |
+| End-to-end, web app                    | `npm run build && npm run e2e`                      |
 | Tests for one workspace                | `npm test -w @trading-app/core` (or server, shared) |
 | Add an Expo/native dependency          | `cd apps/mobile && npx expo install <pkg>`          |
 | Next.js docs for the installed version | `node_modules/next/dist/docs/`                      |
@@ -37,7 +38,7 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - New logic has a unit test next to it (`*.test.ts`). Pure logic is extracted so it can be tested without rendering.
 - A contract change starts in `packages/shared` and is reflected on both sides in the same change.
 - UI changes were looked at (`npm run web`, and a simulator for mobile) — not just compiled.
-  For web, `npm run e2e` must pass.
+  Both E2E suites (`e2e:mobile`, `e2e`) must pass.
 - No new dependency without a one-line justification in the PR description.
 
 ## Architecture rules
@@ -68,7 +69,11 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
   No hex codes in components. Every token must exist in both `darkColors` and `lightColors` (a test enforces it).
 - Web components never branch on the theme: use CSS variables. In SVG, apply them via `style`
   (`style={{ stroke: 'var(--color-up)' }}`), because presentation attributes don't resolve `var()`.
-- Loading states use skeletons built from the view's own layout classes (`components/skeletons.tsx`),
+- Mobile styles are themed: `const useStyles = createStyles((colors) => StyleSheet.create({...}))` from
+  `src/ui/theme.ts`, then `const styles = useStyles()` in the component. Inline colours come from
+  `useColors()`. Never import a static palette in a component, or it won't follow the theme.
+- Loading states use skeletons built from the view's own layout (web: `components/skeletons.tsx`;
+  mobile: `src/ui/skeletons.tsx`),
   not spinners, so nothing shifts when data arrives.
 - Every screen handles loading, error and empty via `<StateView>`.
 - Accessibility: web uses semantic HTML, real links for navigation, `aria-*` on custom controls and keyboard
@@ -92,6 +97,8 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
   React code into a server component and broke the build. Use the `@trading-app/core/tokens` entry point.
 - **Persisted stores on web must skip hydration** and rehydrate after mount, or server and client HTML differ.
   Use `useWatchlistHydrated()` before treating an empty watchlist as empty.
+- **Inactive tabs stay mounted** in the mobile app's web build, so an E2E selector can match a row on a
+  hidden tab. Navigate to the tab you mean and target the row there.
 - **Theme is set before React runs** (inline script in `layout.tsx`), so `<html>` has
   `suppressHydrationWarning` and `ThemeToggle` renders nothing theme-specific on the server.
 - **Next 16:** `params` is a Promise in pages/layouts; Turbopack is the default; ESLint uses flat config.

@@ -3,14 +3,19 @@
 A small, real-time trading app: live prices over a WebSocket, historical charts from 1D to 5Y, and a
 persistent watchlist.
 
-The main deliverable is a **responsive web app (Next.js)**. The same backend and the same client logic also
-power a **React Native (Expo) app**, to show the architecture holds across platforms.
+It is **cross-platform**: a **React Native (Expo) app** for iOS and Android, and a **responsive web app
+(Next.js)**. Both are thin UI layers over one shared core (live feed, stores, data hooks, chart maths), so the
+real-time logic is written once.
+
+| Mobile: markets (dark)                          | Mobile: detail (dark)                         | Mobile: markets (light)                                     | Mobile: detail (light)                                    | Mobile: loading                                   |
+| ----------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
+| ![Markets](docs/screenshots/mobile-markets.png) | ![Detail](docs/screenshots/mobile-detail.png) | ![Markets light](docs/screenshots/mobile-light-markets.png) | ![Detail light](docs/screenshots/mobile-light-detail.png) | ![Skeleton](docs/screenshots/mobile-skeleton.png) |
 
 ![Web app: stock detail with live price and chart](docs/screenshots/web-detail.png)
 
-| Watchlist overview                     | Inspecting the chart                                        | Phone: list                                        | Phone: detail                                          |
-| -------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ |
-| ![Home](docs/screenshots/web-home.png) | ![Chart inspection](docs/screenshots/web-chart-inspect.png) | ![Phone list](docs/screenshots/web-phone-list.png) | ![Phone detail](docs/screenshots/web-phone-detail.png) |
+| Web: light theme                               | Web: watchlist overview                | Web: inspecting the chart                                   | Web: loading skeleton                          |
+| ---------------------------------------------- | -------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| ![Light theme](docs/screenshots/web-light.png) | ![Home](docs/screenshots/web-home.png) | ![Chart inspection](docs/screenshots/web-chart-inspect.png) | ![Skeleton](docs/screenshots/web-skeleton.png) |
 
 ## Run it
 
@@ -18,56 +23,62 @@ power a **React Native (Expo) app**, to show the architecture holds across platf
 
 ```bash
 npm install
-npm run server     # terminal 1 — mock backend (REST + WebSocket) on :4000
-npm run web        # terminal 2 — web app on http://localhost:3000
+npm run server     # terminal 1 — mock backend (REST + WebSocket) on :4000. Keep it running.
 ```
 
-Open http://localhost:3000. Resize the window to see the phone layout.
-
-<details>
-<summary><b>Optional: the React Native app</b></summary>
-
-Install **Expo Go** on a phone, or have Android Studio / Xcode for a simulator.
+### Mobile app (React Native)
 
 ```bash
-npm run server     # terminal 1
-npm run mobile     # terminal 2 — scan the QR code, or press a / i for a simulator
+npm run mobile     # terminal 2 — Expo dev server
 ```
 
-Phone and computer must be on the same Wi-Fi. On Windows, if the app can't reach the server, allow
-**Node.js** on private networks in Windows Firewall.
+- **On your phone:** install **Expo Go**, then scan the QR code (Camera app on iOS, Expo Go on Android).
+  Phone and computer must be on the same Wi-Fi; the app finds the server through the Metro host address.
+- **Simulator / emulator:** press `i` (iOS, needs Xcode) or `a` (Android, needs Android Studio).
 
-</details>
+On Windows, if the app says it can't reach the server, allow **Node.js** on private networks in Windows
+Firewall. To point at another server: `EXPO_PUBLIC_API_URL=http://<ip>:4000 npm run mobile`.
+
+### Web app (Next.js)
+
+```bash
+npm run web        # terminal 2 (or 3) — http://localhost:3000
+```
+
+Resize the window to see the phone layout. To point at another server, set `NEXT_PUBLIC_API_URL`.
 
 ### Checks
 
 ```bash
-npm run verify     # prettier, typecheck, lint, unit tests (what CI runs)
-npm run build      # production build of the web app
-npm run e2e        # end-to-end test of that build in Chrome, desktop + phone viewports
+npm run verify                              # prettier, typecheck, lint, unit tests (what CI runs)
+npm run build:mobile && npm run e2e:mobile  # React Native app, end to end, phone viewport, both themes
+npm run build && npm run e2e                # web app, end to end, desktop + phone viewports
 ```
 
 Server knobs: `PORT` (4000), `TICK_MS` (1000), `MOCK_LATENCY_MS` (250, artificial REST latency so
-loading states are real). The web app finds the server on the same host at port 4000; override with
-`NEXT_PUBLIC_API_URL`.
+loading states are real).
 
 ## What it does
 
+Both apps:
+
 - **Stock list** — name, live price and day change, with a green/red flash on every tick. Search by symbol or
-  name; switch between all stocks and your watchlist.
+  name.
 - **Stock detail** — live price, change over the selected range, and an area chart for 1D / 1W / 1M / 3M / 1Y /
-  5Y. Hover, drag (touch) or use the **arrow keys** to inspect any point. On 1D, a dashed line marks the
-  previous close. The previous range stays on screen (dimmed) while the next one loads.
-- **Watchlist** — star from the list, the detail page or a watchlist card. The home page shows your
-  watchlist as live cards. Persists across reloads.
-- **Responsive** — master–detail side by side on desktop; one pane at a time on phones, driven by the URL,
-  so back/forward and deep links (`/stocks/TSLA`) just work.
-- **Light and dark themes** — follows the OS by default; the toggle in the header remembers your choice.
-  No flash of the wrong theme on load.
-- **Skeleton loading** — the list, detail page, chart and watchlist cards show placeholders shaped like
-  the real content, so nothing jumps when data arrives.
+  5Y. Drag across the chart to inspect any point. On 1D, a dashed line marks the previous close.
+- **Watchlist** — star a stock from the list or its detail screen; starred stocks get their own tab and
+  persist across restarts.
+- **Light and dark themes** — follow the phone/OS setting by default; the toggle in the header remembers an
+  explicit choice.
+- **Skeleton loading** — placeholders shaped like the real content, so nothing jumps when data arrives.
 - **Connection status** — a "Live / Reconnecting" badge. The socket reconnects on its own and pauses while
-  the tab is hidden.
+  the app is in the background (or the browser tab is hidden).
+
+Platform-specific touches:
+
+- **Mobile:** haptic feedback on starring, pull to refresh, native stack navigation, status bar follows the theme.
+- **Web:** master–detail layout on desktop, one pane at a time on phones (URL-driven, so deep links like
+  `/stocks/TSLA` work), keyboard-operable chart (arrow keys), watchlist overview as live cards.
 
 ## Architecture
 
@@ -113,10 +124,10 @@ apps/mobile       Expo Router app (same backend, same core)
 
 ## Decisions and trade-offs
 
-**Web first, platform logic second.** Everything that isn't UI lives in `packages/core`: the socket client,
-the stores, the data hooks, the chart maths. The web and mobile apps are thin UI layers over it, and inject
-what differs (API URL, storage, how "app is hidden" is detected). Adding a platform means writing screens, not
-re-implementing real-time logic.
+**One core, two thin apps.** The brief preferred React Native, with cross-platform as a bonus. Everything
+that isn't UI lives in `packages/core`: the socket client, the stores, the data hooks, the chart maths, the
+theme tokens. The mobile and web apps are thin UI layers over it and inject what differs (API URL, storage,
+how "app is hidden" is detected). Adding a platform means writing screens, not re-implementing real-time logic.
 
 **A real WebSocket server instead of an in-app mock.** The brief allowed mocking; I mocked the _data_, not the
 transport. Reconnects, dropped connections, backpressure and the protocol are exercised for real, and swapping
@@ -152,6 +163,10 @@ negative). History is generated backwards from the live price, so the chart alwa
 ticker is. It's seeded per symbol/range/time bucket, so it's stable between requests, and the 1D series
 starts at the previous close, so the chart agrees with the day's change.
 
+**Expo for mobile.** Expo Router gives file-based, typed navigation; Expo Go means a reviewer can run the
+app on a real phone in a minute, with no Xcode or Android Studio. Nothing here needs custom native code, so
+a development build isn't required.
+
 **Own chart over a charting library.** One area chart with inspection was ~150 lines of SVG, and its maths is
 a pure, unit-tested function shared with mobile. A library becomes worth it once we need candles, volume,
 indicators or zoom/pan (then: Lightweight Charts on web).
@@ -160,20 +175,24 @@ indicators or zoom/pan (then: Lightweight Charts on web).
 "open in new tab" work), `aria-pressed` stars, a keyboard-operable chart (`role="slider"` with a spoken
 value), visible focus rings, and `prefers-reduced-motion` respected. No nested interactive elements.
 
-**CSS Modules + design tokens.** Colours are defined once in `@trading-app/core` (a dark and a light palette,
-with a test that keeps their keys identical) and turned into CSS custom properties, so web and mobile can't
-drift apart. Theming is just swapping `data-theme` on `<html>`: no component knows which theme is active.
-A tiny inline script applies the saved theme before first paint, which avoids the classic flash of the
-wrong theme in server-rendered apps. No UI kit: the brief asked for a UI I'd put my name on.
+**One set of design tokens, two styling systems.** Colours are defined once in `@trading-app/core` (a dark
+and a light palette, with a test that keeps their keys identical), so web and mobile can't drift apart.
+On mobile, a small `createStyles(colors => StyleSheet.create(...))` helper builds each component's styles
+once per theme and caches them, so a theme switch swaps style sheets instead of rebuilding them on every
+render. On web, the same tokens become CSS custom properties and theming is just swapping `data-theme` on
+`<html>`; a tiny inline script applies the saved theme before first paint, avoiding the classic flash of
+the wrong theme in server-rendered apps. No UI kit: the brief asked for a UI I'd put my name on.
 
-**Skeletons over spinners.** Placeholders reuse each view's real layout styles, so they occupy exactly the
-space of the content they stand in for (no layout shift). The watchlist waits for local storage to load
-before deciding it's empty, so it never flashes "Nothing here yet" to a user who has stocks starred.
+**Skeletons over spinners.** Placeholders match each view's real layout (same row height, same chart height,
+even the search bar), so nothing shifts when data arrives. On mobile they pulse on the native driver and stay
+still when "reduce motion" is on. The watchlist waits for storage to load before deciding it's empty, so it
+never flashes "Nothing here yet" to a user who has stocks starred.
 
 ### Not done (and what I'd do next)
 
-- Deploy: the web app on Vercel and the WebSocket server on a host that supports long-lived connections
-  (Fly.io / Render), so reviewers get a link.
+- Deploy: the WebSocket server on a host that supports long-lived connections (Fly.io / Render), the web app
+  on Vercel, and an EAS preview build of the mobile app, so reviewers get links instead of setup steps.
+- Mobile component tests with React Native Testing Library, and a Maestro flow on a real device.
 - Real market data provider and market hours (closed-market state).
 - Accounts and a server-side watchlist with optimistic updates.
 - Virtualised list and server-side search for a full exchange listing.
@@ -182,13 +201,14 @@ before deciding it's empty, so it never flashes "Nothing here yet" to a user who
 
 ## Testing
 
-| Layer      | Tool                | Covers                                                                                                      |
-| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Contract   | Vitest              | Message validation; rejects malformed/oversized input                                                       |
-| Core       | Vitest              | Socket reconnect/backoff/ref-counting, store races, chart maths, persistence                                |
-| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration                                   |
-| End to end | Playwright + Chrome | Live ticks, starring, persistence, routing, ranges, mouse + keyboard chart, themes, skeletons, phone layout |
-| CI         | GitHub Actions      | `npm run verify`, web build, mobile bundle, E2E on every push                                               |
+| Layer      | Tool                | Covers                                                                                                                                       |
+| ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contract   | Vitest              | Message validation; rejects malformed/oversized input                                                                                        |
+| Core       | Vitest              | Socket reconnect/backoff/ref-counting, store races, chart maths, persistence                                                                 |
+| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration                                                                    |
+| E2E mobile | Playwright + Chrome | The React Native app via react-native-web at phone size: skeleton, live ticks, watchlist, detail, ranges, theme follows OS + toggle persists |
+| E2E web    | Playwright + Chrome | Live ticks, starring, persistence, routing, ranges, mouse + keyboard chart, themes, skeletons, phone layout                                  |
+| CI         | GitHub Actions      | `npm run verify`, both builds and both E2E suites on every push                                                                              |
 
 ## How I worked with AI
 
