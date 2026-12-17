@@ -15,18 +15,23 @@ behaves like a real one.
 
 ```bash
 npm install
-npm run dev        # mock server on :4000 + Expo dev server
+npm run server     # terminal 1 — mock backend on :4000
+npm run mobile     # terminal 2 — Expo dev server (QR code + key shortcuts)
 ```
 
-Then:
+Use two terminals: Expo needs its own interactive terminal for the QR code and the `a` / `i` / `w`
+shortcuts. Then:
 
 - **Phone:** scan the QR code with Expo Go (Android) or the Camera app (iOS). Phone and computer must be on
   the same Wi-Fi. The app finds the server automatically through the Metro host address.
-- **Simulator / emulator:** press `i` or `a` in the Expo terminal.
-- **Browser:** press `w`, or run `npm run web` instead of `npm run dev`.
+- **Android emulator / iOS simulator:** press `a` or `i` in terminal 2 (Android Studio / Xcode required).
+- **Browser only:** `npm run web` starts both in one terminal and serves the app at http://localhost:8081.
+
+On Windows, if the app says it can't reach the server, allow **Node.js** on private networks in
+Windows Firewall.
 
 If your network blocks LAN traffic, point the app at the server explicitly:
-`EXPO_PUBLIC_API_URL=http://<your-ip>:4000 npm run dev`.
+`EXPO_PUBLIC_API_URL=http://<your-ip>:4000 npm run mobile`.
 
 ### Checks
 

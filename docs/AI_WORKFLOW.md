@@ -27,10 +27,12 @@ and nothing is trusted until it compiles, is tested, and has been looked at runn
 | Used `ViewToken`; RN 0.88 renamed it `ListViewToken`                     | Typecheck                 | Renamed, added to Gotchas                                |
 | Read `ref.current` during render (FlashingPrice, chart PanResponder)     | React Compiler lint rules | Derived state + plain responder props, no refs in render |
 | `<Link asChild>` dropped the row's style on web; star tap also navigated | **E2E run + screenshot**  | `Pressable` + `router.push`                              |
+| Star button nested inside the row button (`<button>` in `<button>`)      | Running in dev mode (web) | Star moved beside the row's pressable                    |
+| One-command `npm run dev` hid Expo's QR code and shortcuts               | Running it on Windows     | Two terminals: `npm run server` + `npm run mobile`       |
 | Simulation too volatile (a stock fell 10% in a minute)                   | Looking at the screenshot | Lowered the demo volatility multiplier                   |
 | Live dot clipped at the chart edge                                       | Looking at the screenshot | Right padding in chart geometry                          |
 
-The two layout bugs passed typecheck, lint and every unit test. That's why "look at it running" is part
+The layout and nesting bugs passed typecheck, lint and every unit test. That's why "look at it running" is part
 of the definition of done in `CLAUDE.md`.
 
 ## Representative prompts

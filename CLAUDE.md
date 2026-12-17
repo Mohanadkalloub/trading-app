@@ -16,13 +16,13 @@ apps/mobile       Expo / React Native app (iOS, Android, web)
 
 ## Commands (run from the repo root)
 
-| Task                            | Command                                    |
-| ------------------------------- | ------------------------------------------ |
-| Run server + app                | `npm run dev`                              |
-| Run server + app in the browser | `npm run web`                              |
-| Everything CI runs              | `npm run verify`                           |
-| Tests for one workspace         | `npm test -w @ticker/mobile` (or server)   |
-| Add an Expo/native dependency   | `cd apps/mobile && npx expo install <pkg>` |
+| Task                              | Command                                    |
+| --------------------------------- | ------------------------------------------ |
+| Run backend / app (two terminals) | `npm run server` / `npm run mobile`        |
+| Run server + app in the browser   | `npm run web`                              |
+| Everything CI runs                | `npm run verify`                           |
+| Tests for one workspace           | `npm test -w @ticker/mobile` (or server)   |
+| Add an Expo/native dependency     | `cd apps/mobile && npx expo install <pkg>` |
 
 ## Definition of done
 
@@ -68,6 +68,9 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - **`ViewToken` is now `ListViewToken`** in react-native's types.
 - **`<Link asChild>` + a function `style` loses the style on web**, and nests the row's star button
   inside an anchor. Rows use `Pressable` + `router.push` instead.
+- **No nested pressables.** A button inside a button renders `<button>` in `<button>` on web (a dev-mode
+  error) and confuses screen readers. Put secondary actions (the star) _beside_ the row's pressable.
+- **Don't run Expo under `concurrently`.** It loses its TTY: no QR code and no `a`/`i` shortcuts.
 - `npx expo install` needs network access to api.expo.dev; offline, read versions from
   `node_modules/expo/bundledNativeModules.json`.
 
