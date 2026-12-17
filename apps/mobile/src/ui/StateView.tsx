@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from './theme';
+import { createStyles, radius, spacing, typography, useColors } from './theme';
 
 type Props =
   | { kind: 'loading' }
@@ -10,6 +10,8 @@ type Props =
 
 /** One component for loading / error / empty so every screen handles them the same way. */
 export function StateView(props: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   if (props.kind === 'loading') {
     return (
       <View style={styles.container}>
@@ -35,22 +37,24 @@ export function StateView(props: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xxl,
-    gap: spacing.sm,
-  },
-  title: { ...typography.heading, color: colors.text, marginTop: spacing.sm },
-  message: { ...typography.body, color: colors.textMuted, textAlign: 'center', maxWidth: 300 },
-  button: {
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceRaised,
-  },
-  buttonText: { ...typography.body, color: colors.text },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xxl,
+      gap: spacing.sm,
+    },
+    title: { ...typography.heading, color: colors.text, marginTop: spacing.sm },
+    message: { ...typography.body, color: colors.textMuted, textAlign: 'center', maxWidth: 300 },
+    button: {
+      marginTop: spacing.md,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceRaised,
+    },
+    buttonText: { ...typography.body, color: colors.text },
+  }),
+);

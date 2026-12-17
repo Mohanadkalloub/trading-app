@@ -2,7 +2,7 @@ import { useCallback, useState, type ReactElement } from 'react';
 import { FlatList, RefreshControl, StyleSheet, type ListViewToken } from 'react-native';
 import type { Stock } from '@trading-app/shared';
 import { useLiveSubscription } from '@trading-app/core';
-import { colors, spacing } from '@/ui/theme';
+import { createStyles, spacing, useColors } from '@/ui/theme';
 import { ROW_HEIGHT, StockRow } from './StockRow';
 
 interface Props {
@@ -21,6 +21,8 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 100 };
  * and a melted phone.
  */
 export function StockList({ stocks, header, empty, refreshing = false, onRefresh }: Props) {
+  const colors = useColors();
+  const styles = useStyles();
   const [visible, setVisible] = useState<string[]>([]);
   useLiveSubscription(visible);
 
@@ -55,7 +57,9 @@ export function StockList({ stocks, header, empty, refreshing = false, onRefresh
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingBottom: spacing.xxl },
-  emptyContent: { flexGrow: 1 },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    content: { paddingBottom: spacing.xxl },
+    emptyContent: { flexGrow: 1 },
+  }),
+);

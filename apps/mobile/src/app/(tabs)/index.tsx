@@ -4,9 +4,12 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { StockList } from '@/features/stocks/StockList';
 import { useStocks } from '@/lib/stocks';
 import { StateView } from '@/ui/StateView';
-import { colors, radius, spacing, typography } from '@/ui/theme';
+import { StockRowsSkeleton } from '@/ui/skeletons';
+import { createStyles, radius, spacing, typography, useColors } from '@/ui/theme';
 
 export default function MarketsScreen() {
+  const colors = useColors();
+  const styles = useStyles();
   const { data, error, isPending, refetch, isRefetching } = useStocks();
   const [search, setSearch] = useState('');
   const query = useDeferredValue(search.trim().toLowerCase());
@@ -19,7 +22,7 @@ export default function MarketsScreen() {
     [data, query],
   );
 
-  if (isPending) return <StateView kind="loading" />;
+  if (isPending) return <StockRowsSkeleton withSearch />;
   if (error) return <StateView kind="error" message={error.message} onRetry={refetch} />;
 
   return (
@@ -56,16 +59,18 @@ export default function MarketsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  searchWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginHorizontal: spacing.lg,
-    marginVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  search: { flex: 1, paddingVertical: spacing.md, color: colors.text, ...typography.body },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    searchWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginHorizontal: spacing.lg,
+      marginVertical: spacing.md,
+      paddingHorizontal: spacing.md,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+    },
+    search: { flex: 1, paddingVertical: spacing.md, color: colors.text, ...typography.body },
+  }),
+);

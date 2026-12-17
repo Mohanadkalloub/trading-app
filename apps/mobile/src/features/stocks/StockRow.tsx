@@ -7,7 +7,7 @@ import { StarButton } from '@/features/watchlist/StarButton';
 import { ChangePill } from '@/ui/ChangePill';
 import { FlashingPrice } from '@/ui/FlashingPrice';
 import { SymbolAvatar } from '@/ui/SymbolAvatar';
-import { colors, spacing, typography } from '@/ui/theme';
+import { createStyles, spacing, typography } from '@/ui/theme';
 
 export const ROW_HEIGHT = 72;
 
@@ -20,6 +20,7 @@ export const ROW_HEIGHT = 72;
  * screen readers on every platform.
  */
 export const StockRow = memo(function StockRow({ stock }: { stock: Stock }) {
+  const styles = useStyles();
   const quote = useQuote(stock.symbol);
 
   return (
@@ -55,27 +56,29 @@ export const StockRow = memo(function StockRow({ stock }: { stock: Stock }) {
   );
 });
 
-const styles = StyleSheet.create({
-  row: {
-    height: ROW_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  main: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingLeft: spacing.lg,
-    gap: spacing.md,
-  },
-  star: { justifyContent: 'center', paddingHorizontal: spacing.md },
-  pressed: { backgroundColor: colors.surface },
-  names: { flex: 1, gap: 2 },
-  symbol: { ...typography.heading, color: colors.text },
-  name: { ...typography.caption, color: colors.textMuted },
-  prices: { alignItems: 'flex-end', gap: 4 },
-  price: { ...typography.body, fontWeight: '600' },
-  placeholder: { ...typography.body, color: colors.textFaint },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    row: {
+      height: ROW_HEIGHT,
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    main: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingLeft: spacing.lg,
+      gap: spacing.md,
+    },
+    star: { justifyContent: 'center', paddingHorizontal: spacing.md },
+    pressed: { backgroundColor: colors.surface },
+    names: { flex: 1, gap: 2 },
+    symbol: { ...typography.heading, color: colors.text },
+    name: { ...typography.caption, color: colors.textMuted },
+    prices: { alignItems: 'flex-end', gap: 4 },
+    price: { ...typography.body, fontWeight: '600' },
+    placeholder: { ...typography.body, color: colors.textFaint },
+  }),
+);

@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet } from 'react-native';
-import { colors } from '@/ui/theme';
+import { createStyles, useColors } from '@/ui/theme';
 import { useIsWatched, useWatchlistStore } from '@/lib/watchlist';
 
 export function StarButton({ symbol, size = 22 }: { symbol: string; size?: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const watched = useIsWatched(symbol);
   const toggle = useWatchlistStore((s) => s.toggle);
 
@@ -29,7 +31,9 @@ export function StarButton({ symbol, size = 22 }: { symbol: string; size?: numbe
   );
 }
 
-const styles = StyleSheet.create({
-  button: { padding: 4 },
-  pressed: { opacity: 0.6, transform: [{ scale: 0.92 }] },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    button: { padding: 4 },
+    pressed: { opacity: 0.6, transform: [{ scale: 0.92 }] },
+  }),
+);

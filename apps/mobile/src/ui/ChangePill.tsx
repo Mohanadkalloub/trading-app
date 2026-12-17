@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { formatPercent } from '@trading-app/core';
-import { colors, radius, typography } from './theme';
+import { createStyles, radius, typography, useColors } from './theme';
 
 export function ChangePill({ percent }: { percent: number }) {
+  const colors = useColors();
+  const styles = useStyles();
   const up = percent > 0;
   const down = percent < 0;
   return (
@@ -25,13 +27,15 @@ export function ChangePill({ percent }: { percent: number }) {
   );
 }
 
-const styles = StyleSheet.create({
-  pill: {
-    minWidth: 76,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius.sm,
-    alignItems: 'flex-end',
-  },
-  text: { ...typography.caption, fontWeight: '600' },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    pill: {
+      minWidth: 76,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: radius.sm,
+      alignItems: 'flex-end',
+    },
+    text: { ...typography.caption, fontWeight: '600' },
+  }),
+);

@@ -1,16 +1,24 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 import { ConnectionBadge } from '@/features/live/ConnectionBanner';
-import { colors, spacing } from '@/ui/theme';
+import { ThemeToggle } from '@/features/theme/ThemeToggle';
+import { spacing, useColors } from '@/ui/theme';
+import { View } from 'react-native';
 
 export default function TabsLayout() {
+  const colors = useColors();
   return (
     <Tabs
       screenOptions={{
         headerShadowVisible: false,
         headerTitleStyle: { fontSize: 22, fontWeight: '700' },
         headerTitleAlign: 'left',
-        headerRight: () => <ConnectionBadge />,
+        headerRight: () => (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+            <ConnectionBadge />
+            <ThemeToggle />
+          </View>
+        ),
         headerRightContainerStyle: { paddingRight: spacing.lg },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.textFaint,

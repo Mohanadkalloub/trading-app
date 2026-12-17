@@ -1,8 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { RANGES, type Range } from '@trading-app/shared';
-import { colors, radius, spacing, typography } from '@/ui/theme';
+import { createStyles, radius, spacing, typography } from '@/ui/theme';
 
 export function RangeSelector({ value, onChange }: { value: Range; onChange: (range: Range) => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.row} accessibilityRole="tablist">
       {RANGES.map((range) => {
@@ -23,10 +24,12 @@ export function RangeSelector({ value, onChange }: { value: Range; onChange: (ra
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
-  item: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill },
-  selected: { backgroundColor: colors.surfaceRaised },
-  label: { ...typography.caption, fontWeight: '600', color: colors.textMuted },
-  labelSelected: { color: colors.text },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+    item: { paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill },
+    selected: { backgroundColor: colors.surfaceRaised },
+    label: { ...typography.caption, fontWeight: '600', color: colors.textMuted },
+    labelSelected: { color: colors.text },
+  }),
+);
