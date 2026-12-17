@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, type StyleProp, type TextStyle } from 'react-native';
-import { formatPrice } from './format';
+import { formatPrice } from '@ticker/core';
 import { colors, typography } from './theme';
 
 /**

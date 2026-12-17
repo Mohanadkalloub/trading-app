@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import { colors } from '@/ui/theme';
-import { useIsWatched, useWatchlistStore } from './watchlistStore';
+import { useIsWatched, useWatchlistStore } from '@/lib/watchlist';
 
 export function StarButton({ symbol, size = 22 }: { symbol: string; size?: number }) {
   const watched = useIsWatched(symbol);

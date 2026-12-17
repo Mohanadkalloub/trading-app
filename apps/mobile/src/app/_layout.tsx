@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { LiveFeedProvider } from '@/features/live/LiveFeedProvider';
+import { AppLiveFeed } from '@/lib/LiveFeed';
 import { colors } from '@/ui/theme';
 
 const theme = {
@@ -24,7 +24,7 @@ export default function RootLayout() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LiveFeedProvider>
+      <AppLiveFeed>
         <ThemeProvider value={theme}>
           <StatusBar style="light" />
           <Stack
@@ -37,7 +37,7 @@ export default function RootLayout() {
             <Stack.Screen name="stock/[symbol]" options={{ title: '', headerBackTitle: 'Back' }} />
           </Stack>
         </ThemeProvider>
-      </LiveFeedProvider>
+      </AppLiveFeed>
     </QueryClientProvider>
   );
 }

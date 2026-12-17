@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { StockList } from '@/features/stocks/StockList';
-import { useStocks } from '@/features/stocks/queries';
+import { useStocks } from '@/lib/stocks';
 import { StateView } from '@/ui/StateView';
 import { colors, radius, spacing, typography } from '@/ui/theme';
 

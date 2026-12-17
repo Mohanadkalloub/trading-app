@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { StockList } from '@/features/stocks/StockList';
-import { useStocks } from '@/features/stocks/queries';
-import { useWatchlistSymbols } from '@/features/watchlist/watchlistStore';
+import { useStocks } from '@/lib/stocks';
+import { useWatchlistSymbols } from '@/lib/watchlist';
 import { StateView } from '@/ui/StateView';
 
 export default function WatchlistScreen() {

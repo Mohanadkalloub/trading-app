@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { formatPercent } from './format';
+import { formatPercent } from '@ticker/core';
 import { colors, radius, typography } from './theme';
 
 export function ChangePill({ percent }: { percent: number }) {

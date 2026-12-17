@@ -2,16 +2,6 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Range } from '@ticker/shared';
-import { PriceChart } from '@/features/chart/PriceChart';
-import { RangeSelector } from '@/features/chart/RangeSelector';
-import { withLivePrice } from '@/features/chart/chartGeometry';
-import { useLiveSubscription } from '@/features/live/LiveFeedProvider';
-import { useQuote } from '@/features/live/quotesStore';
-import { useHistory, useStock } from '@/features/stocks/queries';
-import { StarButton } from '@/features/watchlist/StarButton';
-import { FlashingPrice } from '@/ui/FlashingPrice';
-import { StateView } from '@/ui/StateView';
-import { SymbolAvatar } from '@/ui/SymbolAvatar';
 import {
   formatChange,
   formatPercent,
@@ -19,7 +9,17 @@ import {
   formatPrice,
   percentChange,
   RANGE_LABEL,
-} from '@/ui/format';
+  useLiveSubscription,
+  useQuote,
+  withLivePrice,
+} from '@ticker/core';
+import { PriceChart } from '@/features/chart/PriceChart';
+import { RangeSelector } from '@/features/chart/RangeSelector';
+import { StarButton } from '@/features/watchlist/StarButton';
+import { useHistory, useStock } from '@/lib/stocks';
+import { FlashingPrice } from '@/ui/FlashingPrice';
+import { StateView } from '@/ui/StateView';
+import { SymbolAvatar } from '@/ui/SymbolAvatar';
 import { colors, radius, spacing, trendColor, typography } from '@/ui/theme';
 
 export default function StockDetailScreen() {

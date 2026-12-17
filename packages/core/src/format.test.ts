@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { formatChange, formatPercent, formatPrice, percentChange } from './format';
 
 describe('format', () => {

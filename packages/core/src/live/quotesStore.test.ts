@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Quote } from '@ticker/shared';
 import { useQuotesStore } from './quotesStore';
 

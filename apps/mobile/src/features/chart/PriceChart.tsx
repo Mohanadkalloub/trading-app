@@ -3,7 +3,7 @@ import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { HistoryPoint } from '@ticker/shared';
 import { colors } from '@/ui/theme';
-import { buildChartGeometry } from './chartGeometry';
+import { buildChartGeometry } from '@ticker/core';
 
 interface Props {
   points: readonly HistoryPoint[];

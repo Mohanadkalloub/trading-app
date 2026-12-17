@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { buildChartGeometry, withLivePrice } from './chartGeometry';
 
 const pts = (...prices: number[]) => prices.map((p, i) => ({ t: i * 1000, p }));

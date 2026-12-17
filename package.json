@@ -7,9 +7,9 @@
   ],
   "scripts": {
     "server": "npm run dev -w @ticker/server",
+    "web": "npm run dev -w @ticker/web",
     "mobile": "npm run start -w @ticker/mobile",
-    "web": "concurrently -k -n server,web -c cyan,magenta \"npm:server\" \"npm run web -w @ticker/mobile\"",
-    "build:web": "npm run build:web -w @ticker/mobile",
+    "build": "npm run build -w @ticker/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",

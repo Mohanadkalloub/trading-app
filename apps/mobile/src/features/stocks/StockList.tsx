@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactElement } from 'react';
 import { FlatList, RefreshControl, StyleSheet, type ListViewToken } from 'react-native';
 import type { Stock } from '@ticker/shared';
-import { useLiveSubscription } from '@/features/live/LiveFeedProvider';
+import { useLiveSubscription } from '@ticker/core';
 import { colors, spacing } from '@/ui/theme';
 import { ROW_HEIGHT, StockRow } from './StockRow';
 

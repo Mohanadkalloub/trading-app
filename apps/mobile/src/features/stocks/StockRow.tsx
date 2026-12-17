@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Stock } from '@ticker/shared';
-import { useQuote } from '@/features/live/quotesStore';
+import { useQuote } from '@ticker/core';
 import { StarButton } from '@/features/watchlist/StarButton';
 import { ChangePill } from '@/ui/ChangePill';
 import { FlashingPrice } from '@/ui/FlashingPrice';

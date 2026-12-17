@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Quote } from '@ticker/shared';
 import { PriceSocket, type ConnectionStatus, type SocketLike } from './PriceSocket';
 
@@ -56,8 +57,8 @@ function setup() {
   return { feed, sockets, received, statuses, current: () => sockets[sockets.length - 1]! };
 }
 
-beforeEach(() => jest.useFakeTimers());
-afterEach(() => jest.useRealTimers());
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => vi.useRealTimers());
 
 describe('PriceSocket', () => {
   it('sends subscriptions made before the socket opened once it opens', () => {
@@ -107,12 +108,12 @@ describe('PriceSocket', () => {
     expect(statuses.at(-1)).toBe('reconnecting');
     expect(sockets).toHaveLength(1);
 
-    jest.advanceTimersByTime(500); // first retry: min delay
+    vi.advanceTimersByTime(500); // first retry: min delay
     expect(sockets).toHaveLength(2);
     current().drop();
-    jest.advanceTimersByTime(999);
+    vi.advanceTimersByTime(999);
     expect(sockets).toHaveLength(2); // second retry waits longer
-    jest.advanceTimersByTime(1);
+    vi.advanceTimersByTime(1);
     expect(sockets).toHaveLength(3);
 
     current().open();
@@ -124,7 +125,7 @@ describe('PriceSocket', () => {
     const { feed, sockets, current } = setup();
     feed.start();
     current().open();
-    jest.advanceTimersByTime(31_000);
+    vi.advanceTimersByTime(31_000);
     expect(sockets.length).toBeGreaterThan(1);
   });
 
@@ -133,7 +134,7 @@ describe('PriceSocket', () => {
     feed.start();
     current().open();
     feed.stop();
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
     expect(sockets).toHaveLength(1);
     expect(statuses.at(-1)).toBe('idle');
   });

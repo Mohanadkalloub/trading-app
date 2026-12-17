@@ -1,16 +1,30 @@
+'use client';
+
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AppState } from 'react-native';
-import { WS_URL } from '@/config';
 import { PriceSocket } from './PriceSocket';
 import { useQuotesStore } from './quotesStore';
+
+/**
+ * Platform hook for pausing the feed: AppState on native, page visibility on
+ * web. Receives `resume`/`pause` and returns an unsubscribe function.
+ */
+export type Lifecycle = (handlers: { resume: () => void; pause: () => void }) => () => void;
 
 const LiveFeedContext = createContext<PriceSocket | null>(null);
 
 /**
- * Owns the app-wide socket. Disconnects in the background (saves battery and
- * data; the OS would kill it anyway) and reconnects when the app returns.
+ * Owns the app-wide socket. Pauses when the app is hidden (saves battery and
+ * data; mobile OSes would kill it anyway) and resumes when it comes back.
  */
-export function LiveFeedProvider({ children, url = WS_URL }: { children: ReactNode; url?: string }) {
+export function LiveFeedProvider({
+  url,
+  lifecycle,
+  children,
+}: {
+  url: string;
+  lifecycle?: Lifecycle;
+  children: ReactNode;
+}) {
   const [socket] = useState(
     () =>
       new PriceSocket({
@@ -22,15 +36,12 @@ export function LiveFeedProvider({ children, url = WS_URL }: { children: ReactNo
 
   useEffect(() => {
     socket.start();
-    const sub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') socket.start();
-      else if (state === 'background') socket.stop();
-    });
+    const unsubscribe = lifecycle?.({ resume: () => socket.start(), pause: () => socket.stop() });
     return () => {
-      sub.remove();
+      unsubscribe?.();
       socket.stop();
     };
-  }, [socket]);
+  }, [socket, lifecycle]);
 
   return <LiveFeedContext.Provider value={socket}>{children}</LiveFeedContext.Provider>;
 }
@@ -42,7 +53,6 @@ export function useLiveSubscription(symbols: readonly string[]) {
 
   // Stable key so a new array with the same symbols doesn't resubscribe.
   const key = useMemo(() => [...new Set(symbols)].sort().join(','), [symbols]);
-
   const release = useRef<(() => void) | null>(null);
 
   // Subscribe to the new set *before* releasing the old one, so symbols present
