@@ -65,7 +65,11 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 
 - TypeScript strict + `noUncheckedIndexedAccess`. No `any`; prefer `unknown` + a guard.
 - Colours come from `@ticker/core` tokens (web: `var(--color-*)` CSS properties; mobile: `src/ui/theme.ts`).
-  No hex codes in components.
+  No hex codes in components. Every token must exist in both `darkColors` and `lightColors` (a test enforces it).
+- Web components never branch on the theme: use CSS variables. In SVG, apply them via `style`
+  (`style={{ stroke: 'var(--color-up)' }}`), because presentation attributes don't resolve `var()`.
+- Loading states use skeletons built from the view's own layout classes (`components/skeletons.tsx`),
+  not spinners, so nothing shifts when data arrives.
 - Every screen handles loading, error and empty via `<StateView>`.
 - Accessibility: web uses semantic HTML, real links for navigation, `aria-*` on custom controls and keyboard
   support for anything you can do with a pointer; mobile uses `accessibilityRole` / `accessibilityLabel`.
@@ -87,6 +91,9 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - **Next server components + barrel files:** importing `@ticker/core` from `layout.tsx` pulled client-only
   React code into a server component and broke the build. Use the `@ticker/core/tokens` entry point.
 - **Persisted stores on web must skip hydration** and rehydrate after mount, or server and client HTML differ.
+  Use `useWatchlistHydrated()` before treating an empty watchlist as empty.
+- **Theme is set before React runs** (inline script in `layout.tsx`), so `<html>` has
+  `suppressHydrationWarning` and `ThemeToggle` renders nothing theme-specific on the server.
 - **Next 16:** `params` is a Promise in pages/layouts; Turbopack is the default; ESLint uses flat config.
 - `npx expo install` needs network access to api.expo.dev; offline, read versions from
   `node_modules/expo/bundledNativeModules.json`.
