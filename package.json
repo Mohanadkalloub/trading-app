@@ -1,0 +1,30 @@
+{
+  "name": "ticker",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,app -c cyan,magenta \"npm:server\" \"npm:mobile\"",
+    "server": "npm run dev -w @ticker/server",
+    "mobile": "npm run start -w @ticker/mobile",
+    "web": "concurrently -k -n server,web -c cyan,magenta \"npm:server\" \"npm run web -w @ticker/mobile\"",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "npm run format:check && npm run typecheck && npm run lint && npm test",
+    "build:web": "npm run build:web -w @ticker/mobile",
+    "e2e": "node scripts/e2e-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3"
+  }
+}
