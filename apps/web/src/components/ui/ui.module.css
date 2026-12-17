@@ -159,3 +159,20 @@
     transform: rotate(360deg);
   }
 }
+
+/* ---- Icon button (theme toggle) ---- */
+.iconButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.iconButton:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}

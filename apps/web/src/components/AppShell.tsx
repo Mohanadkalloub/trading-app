@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { ConnectionBadge } from './ConnectionBadge';
 import styles from './AppShell.module.css';
 import { StockList } from './StockList';
+import { ThemeToggle } from './ThemeToggle';
 import { LogoIcon } from './ui/icons';
 
 /**
@@ -23,7 +24,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LogoIcon />
           <span>Ticker</span>
         </Link>
-        <ConnectionBadge />
+        <div className={styles.actions}>
+          <ConnectionBadge />
+          <ThemeToggle />
+        </div>
       </header>
       <aside className={styles.sidebar} aria-label="Stocks">
         <StockList />

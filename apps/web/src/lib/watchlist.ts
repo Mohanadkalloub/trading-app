@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { createWatchlistStore, memoryStorage } from '@ticker/core';
 
 // skipHydration: the server renders an empty watchlist, so the client must too
@@ -6,3 +7,12 @@ export const { useWatchlistStore, useIsWatched, useWatchlistSymbols } = createWa
   () => (typeof window === 'undefined' ? memoryStorage() : window.localStorage),
   { skipHydration: true },
 );
+
+/** False until the persisted watchlist has been read, so views can avoid flashing an empty state. */
+export function useWatchlistHydrated() {
+  return useSyncExternalStore(
+    (onChange) => useWatchlistStore.persist.onFinishHydration(onChange),
+    () => useWatchlistStore.persist.hasHydrated(),
+    () => false,
+  );
+}

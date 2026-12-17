@@ -1,8 +1,8 @@
 /**
  * Design tokens shared by web and mobile. Mobile reads them as JS values;
- * web exposes them as CSS custom properties (see apps/web/src/app/layout.tsx).
+ * web exposes them as CSS custom properties (see apps/web/src/lib/theme.ts).
  */
-export const colors = {
+export const darkColors = {
   background: '#0B0E14',
   surface: '#131722',
   surfaceRaised: '#1A2030',
@@ -17,6 +17,31 @@ export const colors = {
   accent: '#FACC15',
   primary: '#6C8CFF',
 } as const;
+
+export type ColorTokens = { [K in keyof typeof darkColors]: string };
+
+/** Same keys as the dark palette (enforced by a test), tuned for contrast on white. */
+export const lightColors: ColorTokens = {
+  background: '#F6F7F9',
+  surface: '#FFFFFF',
+  surfaceRaised: '#ECEFF4',
+  border: '#E2E6ED',
+  text: '#0E1320',
+  textMuted: '#556072',
+  textFaint: '#8E97A8',
+  up: '#15803D',
+  upSoft: 'rgba(21, 128, 61, 0.12)',
+  down: '#E11D48',
+  downSoft: 'rgba(225, 29, 72, 0.10)',
+  accent: '#F59E0B',
+  primary: '#4F6BFF',
+};
+
+export const themes = { dark: darkColors, light: lightColors } as const;
+export type ThemeName = keyof typeof themes;
+
+/** The default palette (mobile uses this directly). */
+export const colors = darkColors;
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 

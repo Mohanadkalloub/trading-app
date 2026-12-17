@@ -61,7 +61,7 @@ try {
   await waitFor(APP);
 
   // ---------- Desktop ----------
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -114,10 +114,42 @@ try {
     ? ok('watchlist persisted across reload')
     : fail('watchlist lost after reload');
 
+  // Theme: follows the OS by default, toggles, and remembers the choice.
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  (await theme()) === 'dark'
+    ? ok('theme follows OS preference (dark)')
+    : fail(`initial theme ${await theme()}`);
+  await page.getByRole('button', { name: 'Switch to light theme' }).click();
+  (await theme()) === 'light' ? ok('theme toggles to light') : fail('theme toggle');
+  await page.goto(`${APP}/stocks/AAPL`);
+  await page.waitForSelector('text=Previous close');
+  (await theme()) === 'light' ? ok('theme choice persisted') : fail('theme not persisted');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/web-light.png` });
+  await page.getByRole('button', { name: 'Switch to dark theme' }).click();
+
+  // Skeletons: slow the first chart request down and check the placeholder is shown in its place.
+  const cold = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+  await cold.route('**/history?range=1D', async (route) => {
+    await new Promise((r) => setTimeout(r, 2000));
+    await route.continue();
+  });
+  await cold.goto(`${APP}/stocks/AMD`);
+  await cold.waitForSelector('[aria-label="Loading chart"]', { timeout: 5000 });
+  ok('chart skeleton shown while history loads');
+  await cold.screenshot({ path: `${SHOTS}/web-skeleton.png` });
+  await cold.waitForSelector('[role="slider"]', { timeout: 10_000 });
+  ok('skeleton replaced by the chart');
+  await cold.close();
+
   errors.length ? fail(`console errors: ${errors.join(' | ')}`) : ok('no console errors (desktop)');
 
   // ---------- Phone ----------
-  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const phone = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    colorScheme: 'dark',
+  });
   const phoneErrors = [];
   phone.on('pageerror', (e) => phoneErrors.push(String(e)));
   await phone.goto(APP);
