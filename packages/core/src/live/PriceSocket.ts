@@ -1,4 +1,4 @@
-import { parseServerMessage, type ClientMessage, type Quote, type Symbol } from '@ticker/shared';
+import { parseServerMessage, type ClientMessage, type Quote, type Symbol } from '@trading-app/shared';
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting';
 

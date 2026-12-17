@@ -1,6 +1,6 @@
 ---
 name: add-api-endpoint
-description: Add or change a REST endpoint end-to-end in Ticker — shared contract, mock server route, server test, core API client and TanStack Query hook, then the UI. Use whenever the web or mobile app needs new data from the backend.
+description: Add or change a REST endpoint end-to-end in Trading App — shared contract, mock server route, server test, core API client and TanStack Query hook, then the UI. Use whenever the web or mobile app needs new data from the backend.
 ---
 
 # Add an API endpoint

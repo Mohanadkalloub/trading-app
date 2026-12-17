@@ -1,13 +1,14 @@
 'use client';
 
-import { buildChartGeometry, formatPointTime, formatPrice } from '@ticker/core';
-import type { HistoryPoint, Range } from '@ticker/shared';
+import { buildChartGeometry, formatPointTime, formatPrice } from '@trading-app/core';
+import type { HistoryPoint, Range } from '@trading-app/shared';
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import styles from './PriceChart.module.css';
 
 interface Props {
   points: readonly HistoryPoint[];
   range: Range;
+  /** Any CSS colour, including var(--color-up): applied via style so CSS variables work in SVG. */
   color: string;
   height?: number;
   /** Dashed reference line, e.g. previous close on the 1D chart. */
@@ -18,7 +19,7 @@ interface Props {
 
 /**
  * Area chart with inspection by mouse, touch and keyboard (←/→, Shift for
- * bigger steps, Home/End, Esc). Geometry comes from @ticker/core, the same
+ * bigger steps, Home/End, Esc). Geometry comes from @trading-app/core, the same
  * maths the mobile chart uses.
  */
 export function PriceChart({ points, range, color, height = 320, baseline, onScrub }: Props) {
@@ -99,8 +100,8 @@ export function PriceChart({ points, range, color, height = 320, baseline, onScr
         <svg width={width} height={height} className={styles.svg} aria-hidden>
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={color} stopOpacity={0.25} />
-              <stop offset="1" stopColor={color} stopOpacity={0} />
+              <stop offset="0" style={{ stopColor: color, stopOpacity: 0.25 }} />
+              <stop offset="1" style={{ stopColor: color, stopOpacity: 0 }} />
             </linearGradient>
           </defs>
           {baseline !== undefined && (
@@ -113,7 +114,13 @@ export function PriceChart({ points, range, color, height = 320, baseline, onScr
             />
           )}
           <path d={geometry.area} fill={`url(#${gradientId})`} />
-          <path d={geometry.line} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" />
+          <path
+            d={geometry.line}
+            style={{ stroke: color }}
+            strokeWidth={2}
+            fill="none"
+            strokeLinejoin="round"
+          />
           {point ? (
             <>
               <line
@@ -123,13 +130,19 @@ export function PriceChart({ points, range, color, height = 320, baseline, onScr
                 y2={height}
                 className={styles.cursor}
               />
-              <circle cx={geometry.x(active!)} cy={geometry.y(point.p)} r={5} fill={color} />
+              <circle cx={geometry.x(active!)} cy={geometry.y(point.p)} r={5} style={{ fill: color }} />
             </>
           ) : (
             last && (
               <>
-                <circle cx={geometry.x(lastIndex)} cy={geometry.y(last.p)} r={9} fill={color} opacity={0.2} />
-                <circle cx={geometry.x(lastIndex)} cy={geometry.y(last.p)} r={4} fill={color} />
+                <circle
+                  cx={geometry.x(lastIndex)}
+                  cy={geometry.y(last.p)}
+                  r={9}
+                  style={{ fill: color }}
+                  opacity={0.2}
+                />
+                <circle cx={geometry.x(lastIndex)} cy={geometry.y(last.p)} r={4} style={{ fill: color }} />
               </>
             )
           )}

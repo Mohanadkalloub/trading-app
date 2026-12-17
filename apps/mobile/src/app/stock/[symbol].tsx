@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { Range } from '@ticker/shared';
+import type { Range } from '@trading-app/shared';
 import {
   formatChange,
   formatPercent,
@@ -12,7 +12,7 @@ import {
   useLiveSubscription,
   useQuote,
   withLivePrice,
-} from '@ticker/core';
+} from '@trading-app/core';
 import { PriceChart } from '@/features/chart/PriceChart';
 import { RangeSelector } from '@/features/chart/RangeSelector';
 import { StarButton } from '@/features/watchlist/StarButton';

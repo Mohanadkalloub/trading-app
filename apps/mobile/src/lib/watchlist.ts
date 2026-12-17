@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createWatchlistStore } from '@ticker/core';
+import { createWatchlistStore } from '@trading-app/core';
 
 export const { useWatchlistStore, useIsWatched, useWatchlistSymbols } = createWatchlistStore(
   () => AsyncStorage,

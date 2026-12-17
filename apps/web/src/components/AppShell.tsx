@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { ConnectionBadge } from './ConnectionBadge';
 import styles from './AppShell.module.css';
 import { StockList } from './StockList';
+import { ThemeToggle } from './ThemeToggle';
 import { LogoIcon } from './ui/icons';
 
 /**
@@ -19,11 +20,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell} data-view={view}>
       <header className={styles.header}>
-        <Link href="/" className={styles.brand} aria-label="Ticker home">
+        <Link href="/" className={styles.brand} aria-label="Trading App home">
           <LogoIcon />
-          <span>Ticker</span>
+          <span>Trading App</span>
         </Link>
-        <ConnectionBadge />
+        <div className={styles.actions}>
+          <ConnectionBadge />
+          <ThemeToggle />
+        </div>
       </header>
       <aside className={styles.sidebar} aria-label="Stocks">
         <StockList />

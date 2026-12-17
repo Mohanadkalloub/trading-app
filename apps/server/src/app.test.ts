@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
-import { parseServerMessage, type ServerMessage, type StockWithQuote } from '@ticker/shared';
+import { parseServerMessage, type ServerMessage, type StockWithQuote } from '@trading-app/shared';
 import { startApp } from './app';
 
 let app: Awaited<ReturnType<typeof startApp>>;

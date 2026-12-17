@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
-import type { HistoryPoint } from '@ticker/shared';
+import type { HistoryPoint } from '@trading-app/shared';
 import { colors } from '@/ui/theme';
-import { buildChartGeometry } from '@ticker/core';
+import { buildChartGeometry } from '@trading-app/core';
 
 interface Props {
   points: readonly HistoryPoint[];

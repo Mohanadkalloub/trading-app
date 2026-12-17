@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Quote } from '@ticker/shared';
+import type { Quote } from '@trading-app/shared';
 import type { ConnectionStatus } from './PriceSocket';
 
 interface QuotesState {

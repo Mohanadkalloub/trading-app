@@ -1,4 +1,4 @@
-export { colors, radius, spacing, trendColor } from '@ticker/core';
+export { colors, radius, spacing, trendColor } from '@trading-app/core';
 
 export const typography = {
   hero: { fontSize: 40, fontWeight: '700' as const, letterSpacing: -1 },

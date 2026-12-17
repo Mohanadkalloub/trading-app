@@ -1,4 +1,4 @@
-import { formatPercent } from '@ticker/core';
+import { formatPercent } from '@trading-app/core';
 import styles from './ui.module.css';
 
 export function ChangePill({ percent }: { percent: number }) {

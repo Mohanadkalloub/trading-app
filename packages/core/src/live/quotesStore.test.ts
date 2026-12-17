@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Quote } from '@ticker/shared';
+import type { Quote } from '@trading-app/shared';
 import { useQuotesStore } from './quotesStore';
 
 const q = (symbol: string, price: number, timestamp: number): Quote => ({

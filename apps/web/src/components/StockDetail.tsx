@@ -7,16 +7,17 @@ import {
   formatPrice,
   percentChange,
   RANGE_LABEL,
-  trendColor,
   useLiveSubscription,
   useQuote,
   withLivePrice,
-} from '@ticker/core';
-import { RANGES, type Range } from '@ticker/shared';
+} from '@trading-app/core';
+import { RANGES, type Range } from '@trading-app/shared';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useHistory, useStock } from '@/lib/stocks';
+import { trendVar } from '@/lib/theme';
 import { PriceChart } from './PriceChart';
+import { ChartSkeleton, StockDetailSkeleton } from './skeletons';
 import { StarButton } from './StarButton';
 import styles from './StockDetail.module.css';
 import { FlashingPrice } from './ui/FlashingPrice';
@@ -38,7 +39,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
     [history.data, quote?.price],
   );
 
-  if (stock.isPending) return <StateView kind="loading" label={`Loading ${symbol}`} />;
+  if (stock.isPending) return <StockDetailSkeleton />;
   if (stock.error || !quote) {
     return (
       <StateView
@@ -57,7 +58,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
   const base = range === '1D' ? quote.previousClose : first;
   const change = shownPrice - base;
   const changePct = percentChange(base, shownPrice);
-  const lineColor = trendColor(range === '1D' ? quote.price - quote.previousClose : quote.price - first);
+  const lineColor = trendVar(range === '1D' ? quote.price - quote.previousClose : quote.price - first);
 
   let high = -Infinity;
   let low = Infinity;
@@ -89,7 +90,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
         ) : (
           <FlashingPrice value={quote.price} className={styles.price} />
         )}
-        <p className={`num ${styles.change}`} style={{ color: trendColor(change) }}>
+        <p className={`num ${styles.change}`} style={{ color: trendVar(change) }}>
           {formatChange(change)} ({formatPercent(changePct)})
           <span className={styles.changeLabel}>
             {scrubbed ? formatPointTime(scrubbed.t, range) : RANGE_LABEL[range]}
@@ -108,7 +109,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
         {history.error ? (
           <StateView kind="error" message={history.error.message} onRetry={() => void history.refetch()} />
         ) : history.isPending ? (
-          <StateView kind="loading" label="Loading chart" />
+          <ChartSkeleton />
         ) : (
           <div className={styles.chartArea} data-stale={history.isPlaceholderData || undefined}>
             <PriceChart
@@ -124,7 +125,7 @@ export function StockDetail({ symbol }: { symbol: string }) {
 
       <dl className={styles.stats}>
         <Stat label="Previous close" value={formatPrice(quote.previousClose)} />
-        <Stat label="Today's change" value={formatChange(quote.change)} color={trendColor(quote.change)} />
+        <Stat label="Today's change" value={formatChange(quote.change)} color={trendVar(quote.change)} />
         <Stat label={`${range} high`} value={Number.isFinite(high) ? formatPrice(high) : '—'} />
         <Stat label={`${range} low`} value={Number.isFinite(low) ? formatPrice(low) : '—'} />
       </dl>

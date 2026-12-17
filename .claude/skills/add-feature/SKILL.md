@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Add a user-facing feature to Ticker (core logic + web UI, optionally mobile) following its architecture rules. Use when adding a screen or capability such as alerts, portfolio or search history.
+description: Add a user-facing feature to Trading App (core logic + web UI, optionally mobile) following its architecture rules. Use when adding a screen or capability such as alerts, portfolio or search history.
 ---
 
 # Add a feature
@@ -28,7 +28,7 @@ apps/mobile/src/features/...      only if the feature ships on mobile too
 - [ ] Loading, error and empty states use `<StateView>`.
 - [ ] Tokens only (`var(--color-*)` on web, `src/ui/theme.ts` on mobile); prices use tabular digits (`.num`).
 - [ ] Lists follow `StockList`: memoised rows, per-symbol selectors, visible-only subscriptions.
-- [ ] Streaming UI is a client component; server components import only `@ticker/core/tokens`.
+- [ ] Streaming UI is a client component; server components import only `@trading-app/core/tokens`.
 - [ ] Semantic HTML, keyboard access, labels on icon buttons, no nested interactive elements.
 - [ ] Unit tests for any non-trivial logic.
 - [ ] `npm run verify` and `npm run build && npm run e2e` pass, and you looked at it on desktop and phone widths.

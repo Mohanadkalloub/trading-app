@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice } from '@ticker/core';
+import { formatPrice } from '@trading-app/core';
 import { useState } from 'react';
 import styles from './ui.module.css';
 

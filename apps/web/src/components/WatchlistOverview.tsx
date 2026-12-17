@@ -1,11 +1,12 @@
 'use client';
 
-import { useLiveSubscription, useQuote } from '@ticker/core';
-import type { Stock } from '@ticker/shared';
+import { useLiveSubscription, useQuote } from '@trading-app/core';
+import type { Stock } from '@trading-app/shared';
 import Link from 'next/link';
 import { useMemo } from 'react';
 import { useStocks } from '@/lib/stocks';
-import { useWatchlistSymbols } from '@/lib/watchlist';
+import { useWatchlistHydrated, useWatchlistSymbols } from '@/lib/watchlist';
+import { WatchCardsSkeleton } from './skeletons';
 import { StarButton } from './StarButton';
 import { ChangePill } from './ui/ChangePill';
 import { FlashingPrice } from './ui/FlashingPrice';
@@ -16,8 +17,9 @@ import styles from './WatchlistOverview.module.css';
 
 /** Home pane on desktop: the user's starred stocks as live cards. */
 export function WatchlistOverview() {
-  const { data } = useStocks();
+  const { data, isPending, error, refetch } = useStocks();
   const symbols = useWatchlistSymbols();
+  const hydrated = useWatchlistHydrated();
   useLiveSubscription(symbols);
 
   const stocks = useMemo(() => {
@@ -30,7 +32,11 @@ export function WatchlistOverview() {
       <h1 id="watchlist-title" className={styles.title}>
         Your watchlist
       </h1>
-      {stocks.length === 0 ? (
+      {!hydrated || (isPending && symbols.length > 0) ? (
+        <WatchCardsSkeleton count={Math.max(symbols.length, 3)} />
+      ) : error ? (
+        <StateView kind="error" message={error.message} onRetry={() => void refetch()} />
+      ) : stocks.length === 0 ? (
         <StateView
           kind="empty"
           icon={<StarIcon size={34} />}

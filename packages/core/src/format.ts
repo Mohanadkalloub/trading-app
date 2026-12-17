@@ -1,4 +1,4 @@
-import type { Range } from '@ticker/shared';
+import type { Range } from '@trading-app/shared';
 
 const price = new Intl.NumberFormat('en-US', {
   style: 'currency',

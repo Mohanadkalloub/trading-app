@@ -1,4 +1,4 @@
-import type { Stock } from '@ticker/shared';
+import type { Stock } from '@trading-app/shared';
 
 export interface Listing extends Stock {
   /** Starting price for the simulation. */

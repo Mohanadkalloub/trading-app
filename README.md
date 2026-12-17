@@ -1,4 +1,4 @@
-# Ticker
+# Trading App
 
 A small, real-time trading app: live prices over a WebSocket, historical charts from 1D to 5Y, and a
 persistent watchlist.
@@ -62,6 +62,10 @@ loading states are real). The web app finds the server on the same host at port 
   watchlist as live cards. Persists across reloads.
 - **Responsive** — master–detail side by side on desktop; one pane at a time on phones, driven by the URL,
   so back/forward and deep links (`/stocks/TSLA`) just work.
+- **Light and dark themes** — follows the OS by default; the toggle in the header remembers your choice.
+  No flash of the wrong theme on load.
+- **Skeleton loading** — the list, detail page, chart and watchlist cards show placeholders shaped like
+  the real content, so nothing jumps when data arrives.
 - **Connection status** — a "Live / Reconnecting" badge. The socket reconnects on its own and pauses while
   the tab is hidden.
 
@@ -84,12 +88,12 @@ apps/mobile       Expo Router app (same backend, same core)
   └──────┬───────┘                                                 │ simulator │
          │ uses                                                    └───────────┘
   ┌──────▼──────────────────────────────────────────────┐
-  │ @ticker/core  PriceSocket · quotes store · queries  │
+  │ @trading-app/core  PriceSocket · quotes store · queries  │
   │               watchlist store · chart geometry      │
   └──────┬──────────────────────────────────────────────┘
          │ uses
   ┌──────▼────────┐
-  │ @ticker/shared│  types + protocol + validators (also used by the server)
+  │ @trading-app/shared│  types + protocol + validators (also used by the server)
   └───────────────┘
 ```
 
@@ -156,8 +160,15 @@ indicators or zoom/pan (then: Lightweight Charts on web).
 "open in new tab" work), `aria-pressed` stars, a keyboard-operable chart (`role="slider"` with a spoken
 value), visible focus rings, and `prefers-reduced-motion` respected. No nested interactive elements.
 
-**CSS Modules + design tokens.** Colours are defined once in `@ticker/core` and exposed to CSS as custom
-properties, so web and mobile can't drift apart. No UI kit: the brief asked for a UI I'd put my name on.
+**CSS Modules + design tokens.** Colours are defined once in `@trading-app/core` (a dark and a light palette,
+with a test that keeps their keys identical) and turned into CSS custom properties, so web and mobile can't
+drift apart. Theming is just swapping `data-theme` on `<html>`: no component knows which theme is active.
+A tiny inline script applies the saved theme before first paint, which avoids the classic flash of the
+wrong theme in server-rendered apps. No UI kit: the brief asked for a UI I'd put my name on.
+
+**Skeletons over spinners.** Placeholders reuse each view's real layout styles, so they occupy exactly the
+space of the content they stand in for (no layout shift). The watchlist waits for local storage to load
+before deciding it's empty, so it never flashes "Nothing here yet" to a user who has stocks starred.
 
 ### Not done (and what I'd do next)
 
@@ -171,13 +182,13 @@ properties, so web and mobile can't drift apart. No UI kit: the brief asked for 
 
 ## Testing
 
-| Layer      | Tool                | Covers                                                                                   |
-| ---------- | ------------------- | ---------------------------------------------------------------------------------------- |
-| Contract   | Vitest              | Message validation; rejects malformed/oversized input                                    |
-| Core       | Vitest              | Socket reconnect/backoff/ref-counting, store races, chart maths, persistence             |
-| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration                |
-| End to end | Playwright + Chrome | Live ticks, starring, persistence, routing, ranges, mouse + keyboard chart, phone layout |
-| CI         | GitHub Actions      | `npm run verify`, web build, mobile bundle, E2E on every push                            |
+| Layer      | Tool                | Covers                                                                                                      |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Contract   | Vitest              | Message validation; rejects malformed/oversized input                                                       |
+| Core       | Vitest              | Socket reconnect/backoff/ref-counting, store races, chart maths, persistence                                |
+| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration                                   |
+| End to end | Playwright + Chrome | Live ticks, starring, persistence, routing, ranges, mouse + keyboard chart, themes, skeletons, phone layout |
+| CI         | GitHub Actions      | `npm run verify`, web build, mobile bundle, E2E on every push                                               |
 
 ## How I worked with AI
 
@@ -190,4 +201,4 @@ what the AI got wrong and how each mistake was caught — is in **[docs/AI_WORKF
 
 Market data in this app is simulated and for demonstration only.
 
-**Mohanad Kalloub** · [kalloubmohanad1@gmail.com]
+**Mohanad Kalloub** · [kalloubmohanad1@gmail.com](mailto:kalloubmohanad1@gmail.com) · [Portfolio](https://mohanadkalloub.vercel.app/)

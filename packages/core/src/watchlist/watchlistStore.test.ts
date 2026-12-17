@@ -18,6 +18,6 @@ describe('watchlistStore', () => {
 
   it('persists to the injected storage', () => {
     useWatchlistStore.getState().toggle('NVDA');
-    expect(JSON.parse(storage.getItem('ticker.watchlist') as string).state.symbols).toEqual(['NVDA']);
+    expect(JSON.parse(storage.getItem('trading-app.watchlist') as string).state.symbols).toEqual(['NVDA']);
   });
 });

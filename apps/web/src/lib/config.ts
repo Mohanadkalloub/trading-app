@@ -1,4 +1,4 @@
-import { WS_PATH } from '@ticker/shared';
+import { WS_PATH } from '@trading-app/shared';
 
 /**
  * Mock server address. NEXT_PUBLIC_API_URL wins; otherwise use the host the page

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { RANGES, type Range } from '@ticker/shared';
+import { RANGES, type Range } from '@trading-app/shared';
 import { colors, radius, spacing, typography } from '@/ui/theme';
 
 export function RangeSelector({ value, onChange }: { value: Range; onChange: (range: Range) => void }) {

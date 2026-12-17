@@ -1,12 +1,13 @@
 'use client';
 
-import { useLiveSubscription } from '@ticker/core';
+import { useLiveSubscription } from '@trading-app/core';
 import { usePathname } from 'next/navigation';
 import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useStocks } from '@/lib/stocks';
 import { useVisibleSymbols } from '@/lib/useVisibleSymbols';
 import { useWatchlistSymbols } from '@/lib/watchlist';
 import styles from './StockList.module.css';
+import { StockRowsSkeleton } from './skeletons';
 import { StockRow } from './StockRow';
 import { SearchIcon, StarIcon } from './ui/icons';
 import { StateView } from './ui/StateView';
@@ -71,7 +72,7 @@ export function StockList() {
 
       <div ref={scroller} className={styles.scroller}>
         {isPending ? (
-          <StateView kind="loading" label="Loading stocks" />
+          <StockRowsSkeleton />
         ) : error ? (
           <StateView kind="error" message={error.message} onRetry={() => void refetch()} />
         ) : stocks.length === 0 ? (

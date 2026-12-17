@@ -1,4 +1,4 @@
-import { LiveFeedProvider, type Lifecycle } from '@ticker/core';
+import { LiveFeedProvider, type Lifecycle } from '@trading-app/core';
 import type { ReactNode } from 'react';
 import { AppState } from 'react-native';
 import { WS_URL } from '@/config';

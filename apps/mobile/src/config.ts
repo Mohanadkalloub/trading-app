@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
-import { WS_PATH } from '@ticker/shared';
+import { WS_PATH } from '@trading-app/shared';
 
 /**
  * Resolves the mock server address:

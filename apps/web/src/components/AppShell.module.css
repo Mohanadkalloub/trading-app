@@ -26,6 +26,12 @@
   letter-spacing: -0.02em;
 }
 
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .sidebar {
   grid-area: sidebar;
   min-height: 0;

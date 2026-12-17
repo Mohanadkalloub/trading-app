@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { symbolColor } from '@ticker/core';
+import { symbolColor } from '@trading-app/core';
 import { radius } from './theme';
 
 /** Logo placeholder: we have no licensed logos, so a stable coloured monogram. */

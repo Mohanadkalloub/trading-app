@@ -1,4 +1,4 @@
-import { RANGE_CONFIG, type History, type Quote, type Range, type StockWithQuote } from '@ticker/shared';
+import { RANGE_CONFIG, type History, type Quote, type Range, type StockWithQuote } from '@trading-app/shared';
 import { CATALOG, type Listing } from './catalog';
 import { createRng, gaussian, hashString, type Rng } from './random';
 

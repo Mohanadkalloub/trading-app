@@ -1,4 +1,4 @@
-import type { History, Range, StockWithQuote } from '@ticker/shared';
+import type { History, Range, StockWithQuote } from '@trading-app/shared';
 
 export class ApiError extends Error {
   constructor(

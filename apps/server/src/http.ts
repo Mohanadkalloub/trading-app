@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isRange } from '@ticker/shared';
+import { isRange } from '@trading-app/shared';
 import type { Market } from './market';
 
 export interface HttpOptions {
