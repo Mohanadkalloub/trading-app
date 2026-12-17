@@ -1,0 +1,67 @@
+import { router } from 'expo-router';
+import { memo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Stock } from '@ticker/shared';
+import { useQuote } from '@/features/live/quotesStore';
+import { StarButton } from '@/features/watchlist/StarButton';
+import { ChangePill } from '@/ui/ChangePill';
+import { FlashingPrice } from '@/ui/FlashingPrice';
+import { SymbolAvatar } from '@/ui/SymbolAvatar';
+import { colors, spacing, typography } from '@/ui/theme';
+
+export const ROW_HEIGHT = 72;
+
+/**
+ * Memoised on the static stock; live data comes from a per-symbol store
+ * selector, so a tick re-renders exactly one row.
+ */
+export const StockRow = memo(function StockRow({ stock }: { stock: Stock }) {
+  const quote = useQuote(stock.symbol);
+
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/stock/[symbol]', params: { symbol: stock.symbol } })}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${stock.name}, ${stock.symbol}`}
+    >
+      <SymbolAvatar symbol={stock.symbol} />
+      <View style={styles.names}>
+        <Text style={styles.symbol}>{stock.symbol}</Text>
+        <Text style={styles.name} numberOfLines={1}>
+          {stock.name}
+        </Text>
+      </View>
+      <View style={styles.prices}>
+        {quote ? (
+          <>
+            <FlashingPrice value={quote.price} style={styles.price} />
+            <ChangePill percent={quote.changePercent} />
+          </>
+        ) : (
+          <Text style={styles.placeholder}>—</Text>
+        )}
+      </View>
+      <StarButton symbol={stock.symbol} size={20} />
+    </Pressable>
+  );
+});
+
+const styles = StyleSheet.create({
+  row: {
+    height: ROW_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  pressed: { backgroundColor: colors.surface },
+  names: { flex: 1, gap: 2 },
+  symbol: { ...typography.heading, color: colors.text },
+  name: { ...typography.caption, color: colors.textMuted },
+  prices: { alignItems: 'flex-end', gap: 4 },
+  price: { ...typography.body, fontWeight: '600' },
+  placeholder: { ...typography.body, color: colors.textFaint },
+});
