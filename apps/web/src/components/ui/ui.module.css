@@ -1,0 +1,161 @@
+/* Small, feature-agnostic primitives. */
+
+/* ---- Flashing price ---- */
+.flashUp {
+  animation: flash-up 0.7s ease-out;
+}
+.flashDown {
+  animation: flash-down 0.7s ease-out;
+}
+@keyframes flash-up {
+  from {
+    color: var(--color-up);
+  }
+}
+@keyframes flash-down {
+  from {
+    color: var(--color-down);
+  }
+}
+
+/* ---- Change pill ---- */
+.pill {
+  display: inline-block;
+  min-width: 76px;
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+.pillUp {
+  background: var(--color-up-soft);
+  color: var(--color-up);
+}
+.pillDown {
+  background: var(--color-down-soft);
+  color: var(--color-down);
+}
+
+/* ---- Avatar ---- */
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Star ---- */
+.star {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--color-text-faint);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    transform 0.1s;
+}
+.star:hover {
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+.star:active {
+  transform: scale(0.9);
+}
+.starOn,
+.starOn:hover {
+  color: var(--color-accent);
+}
+
+/* ---- Connection badge ---- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  font-size: 12px;
+  font-weight: 600;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badgeLive {
+  color: var(--color-up);
+}
+.badgeLive .dot {
+  box-shadow: 0 0 0 0 currentColor;
+  animation: pulse 2s infinite;
+}
+.badgeWait {
+  color: var(--color-accent);
+}
+.badgeOff {
+  color: var(--color-text-faint);
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* ---- State view ---- */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-8);
+  text-align: center;
+  min-height: 240px;
+  height: 100%;
+}
+.stateIcon {
+  font-size: 34px;
+  color: var(--color-text-faint);
+}
+.stateTitle {
+  margin: var(--space-2) 0 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.stateMessage {
+  margin: 0;
+  max-width: 320px;
+  color: var(--color-text-muted);
+}
+.stateButton {
+  margin-top: var(--space-3);
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  font-weight: 600;
+}
+.stateButton:hover {
+  background: var(--color-border);
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--color-border);
+  border-top-color: var(--color-text-muted);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

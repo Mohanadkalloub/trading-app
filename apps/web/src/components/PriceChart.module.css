@@ -1,0 +1,38 @@
+.chart {
+  position: relative;
+  width: 100%;
+  cursor: crosshair;
+  /* Let vertical page scroll work on touch devices while horizontal drags inspect the chart. */
+  touch-action: pan-y;
+  border-radius: var(--radius-md);
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.baseline {
+  stroke: var(--color-text-faint);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+
+.cursor {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}

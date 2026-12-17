@@ -1,0 +1,138 @@
+.detail {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+
+.back {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.meta {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.priceBlock {
+  margin-top: var(--space-6);
+}
+.price {
+  display: block;
+  font-size: clamp(36px, 5vw, 48px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.change {
+  margin: var(--space-1) 0 0;
+  font-weight: 600;
+}
+.changeLabel {
+  margin-left: var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.chartCard {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.ranges {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+.ranges button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+.ranges button:hover {
+  color: var(--color-text);
+}
+.ranges button[aria-selected='true'] {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+.chartArea {
+  transition: opacity 0.2s;
+}
+/* Previous range stays visible (dimmed) while the next one loads. */
+.chartArea[data-stale] {
+  opacity: 0.5;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin: var(--space-6) 0 0;
+}
+.stat {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.stat dt {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.stat dd {
+  margin: var(--space-1) 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.disclaimer {
+  margin-top: var(--space-6);
+  color: var(--color-text-faint);
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .detail {
+    padding: var(--space-4);
+  }
+  .back {
+    display: inline-flex;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .chartCard {
+    padding: var(--space-3) 0 var(--space-2);
+    border-width: 1px 0;
+    border-radius: 0;
+    margin-inline: calc(var(--space-4) * -1);
+  }
+  .ranges {
+    padding: 0 var(--space-3);
+    justify-content: space-between;
+  }
+}
