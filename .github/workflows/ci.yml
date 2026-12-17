@@ -21,12 +21,15 @@ jobs:
       - run: npm ci
       - name: Format, typecheck, lint, unit tests
         run: npm run verify
+      - name: Build mobile app (web bundle for E2E)
+        run: npm run build:mobile
+      - name: End-to-end, mobile app (Chrome, phone viewport, both themes)
+        run: npm run e2e:mobile
+        env:
+          SCREENSHOTS: /tmp
       - name: Build web app
         run: npm run build
-      - name: End-to-end (Chrome, desktop + phone)
+      - name: End-to-end, web app (Chrome, desktop + phone)
         run: npm run e2e
         env:
           SCREENSHOTS: /tmp
-      - name: Mobile bundle builds
-        run: npx expo export --platform web --output-dir dist
-        working-directory: apps/mobile

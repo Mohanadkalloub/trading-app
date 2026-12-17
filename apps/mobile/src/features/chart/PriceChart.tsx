@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import type { HistoryPoint } from '@trading-app/shared';
-import { colors } from '@/ui/theme';
+import { useColors } from '@/ui/theme';
 import { buildChartGeometry } from '@trading-app/core';
 
 interface Props {
@@ -21,6 +21,7 @@ interface Props {
  * the brief needs one chart type, and owning ~100 lines beats a dependency.
  */
 export function PriceChart({ points, color, height = 240, baseline, onScrub }: Props) {
+  const colors = useColors();
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
 

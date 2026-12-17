@@ -9,6 +9,7 @@ import {
   formatPrice,
   percentChange,
   RANGE_LABEL,
+  trendColorOf,
   useLiveSubscription,
   useQuote,
   withLivePrice,
@@ -19,10 +20,14 @@ import { StarButton } from '@/features/watchlist/StarButton';
 import { useHistory, useStock } from '@/lib/stocks';
 import { FlashingPrice } from '@/ui/FlashingPrice';
 import { StateView } from '@/ui/StateView';
+import { ChartSkeleton, StockDetailSkeleton } from '@/ui/skeletons';
 import { SymbolAvatar } from '@/ui/SymbolAvatar';
-import { colors, radius, spacing, trendColor, typography } from '@/ui/theme';
+import { createStyles, radius, spacing, typography, useColors } from '@/ui/theme';
 
 export default function StockDetailScreen() {
+  const colors = useColors();
+  const styles = useStyles();
+  const trendColor = (value: number) => trendColorOf(colors, value);
   const params = useLocalSearchParams<{ symbol: string }>();
   const symbol = (params.symbol ?? '').toUpperCase();
 
@@ -47,7 +52,7 @@ export default function StockDetailScreen() {
     return (
       <>
         {header}
-        <StateView kind="loading" />
+        <StockDetailSkeleton />
       </>
     );
   if (stock.error || !quote) {
@@ -115,7 +120,7 @@ export default function StockDetailScreen() {
           {history.error ? (
             <StateView kind="error" message={history.error.message} onRetry={history.refetch} />
           ) : history.isPending ? (
-            <StateView kind="loading" />
+            <ChartSkeleton />
           ) : (
             <PriceChart
               points={points}
@@ -141,47 +146,51 @@ export default function StockDetailScreen() {
   );
 }
 
-function Stat({ label, value, color = colors.text }: { label: string; value: string; color?: string }) {
+function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
+  const colors = useColors();
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.statValue, typography.numeric, { color }]}>{value}</Text>
+      <Text style={[styles.statValue, typography.numeric, { color: color ?? colors.text }]}>{value}</Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  content: { paddingBottom: spacing.xxl },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  titleText: { flex: 1 },
-  name: { ...typography.heading, color: colors.text },
-  meta: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
-  priceBlock: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.xs },
-  price: { ...typography.hero, color: colors.text },
-  change: { ...typography.body, fontWeight: '600' },
-  changeLabel: { color: colors.textMuted, fontWeight: '500' },
-  chart: { height: 240, marginVertical: spacing.xl },
-  stats: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    margin: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    padding: spacing.sm,
-  },
-  stat: { width: '50%', padding: spacing.md, gap: 4 },
-  statLabel: { ...typography.caption, color: colors.textMuted },
-  statValue: { ...typography.heading },
-  disclaimer: {
-    ...typography.caption,
-    color: colors.textFaint,
-    textAlign: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-});
+const useStyles = createStyles((colors) =>
+  StyleSheet.create({
+    content: { paddingBottom: spacing.xxl },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.sm,
+    },
+    titleText: { flex: 1 },
+    name: { ...typography.heading, color: colors.text },
+    meta: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
+    priceBlock: { paddingHorizontal: spacing.lg, paddingTop: spacing.xl, gap: spacing.xs },
+    price: { ...typography.hero, color: colors.text },
+    change: { ...typography.body, fontWeight: '600' },
+    changeLabel: { color: colors.textMuted, fontWeight: '500' },
+    chart: { height: 240, marginVertical: spacing.xl },
+    stats: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      margin: spacing.lg,
+      borderRadius: radius.lg,
+      backgroundColor: colors.surface,
+      padding: spacing.sm,
+    },
+    stat: { width: '50%', padding: spacing.md, gap: 4 },
+    statLabel: { ...typography.caption, color: colors.textMuted },
+    statValue: { ...typography.heading },
+    disclaimer: {
+      ...typography.caption,
+      color: colors.textFaint,
+      textAlign: 'center',
+      paddingHorizontal: spacing.xl,
+    },
+  }),
+);

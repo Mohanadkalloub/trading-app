@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, type StyleProp, type TextStyle } from 'react-native';
 import { formatPrice } from '@trading-app/core';
-import { colors, typography } from './theme';
+import { typography, useColors } from './theme';
 
 /**
  * Price that briefly tints green/red when it ticks, the convention traders
  * expect. Animates color only (cheap; no layout work).
  */
 export function FlashingPrice({ value, style }: { value: number; style?: StyleProp<TextStyle> }) {
+  const colors = useColors();
   const [flash] = useState(() => new Animated.Value(0));
   const [previous, setPrevious] = useState(value);
   const [direction, setDirection] = useState<1 | -1 | 0>(0);
@@ -32,7 +33,7 @@ export function FlashingPrice({ value, style }: { value: number; style?: StylePr
         inputRange: [0, 1],
         outputRange: [colors.text, direction >= 0 ? colors.up : colors.down],
       }),
-    [flash, direction],
+    [flash, direction, colors],
   );
 
   return (

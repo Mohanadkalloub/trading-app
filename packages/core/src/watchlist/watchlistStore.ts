@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
@@ -41,7 +42,15 @@ export function createWatchlistStore(storage: () => StateStorage, options: { ski
   const useIsWatched = (symbol: string) => useWatchlistStore((s) => s.symbols.includes(symbol));
   const useWatchlistSymbols = () => useWatchlistStore((s) => s.symbols);
 
-  return { useWatchlistStore, useIsWatched, useWatchlistSymbols };
+  /** False until the saved watchlist has been read, so views don't flash an empty state. */
+  const useWatchlistHydrated = () =>
+    useSyncExternalStore(
+      (onChange) => useWatchlistStore.persist.onFinishHydration(onChange),
+      () => useWatchlistStore.persist.hasHydrated(),
+      () => false,
+    );
+
+  return { useWatchlistStore, useIsWatched, useWatchlistSymbols, useWatchlistHydrated };
 }
 
 /** In-memory storage for tests and as a fallback when no persistent storage exists. */

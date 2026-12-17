@@ -11,9 +11,10 @@ and nothing is trusted until it compiles, is tested, and has been looked at runn
    later prompt inherits them instead of me repeating them.
 2. **Contract → backend → app.** Types and the socket protocol first, so the compiler enforces the
    agreement between server and app from the first line.
-3. **Platform last.** When the role turned out to be web-focused, the real-time logic moved into
-   `packages/core` and the Next.js app became a thin UI over it. The mobile app kept working on the same
-   core, which is the best evidence that the architecture is right.
+3. **Platform last.** The brief didn't name a platform, so I asked. While waiting, the real-time logic moved
+   into `packages/core` and a Next.js app was built as a thin UI over it. The team then answered: React
+   Native preferred, cross-platform even better. Because the logic was already shared, bringing the mobile
+   app to parity (themes, skeletons) was UI work only, which is the best evidence the architecture is right.
 4. **Small, verifiable steps.** After every step: typecheck, tests. After the UI: run it.
 5. **Verify the real thing.** Unit tests weren't enough — I exported the web build, ran it in headless
    Chrome against the live mock server and scripted the user journeys (live ticks, star, watchlist
@@ -38,6 +39,8 @@ and nothing is trusted until it compiles, is tested, and has been looked at runn
 | E2E clicked a hidden duplicate "All stocks" control on the phone layout                                        | E2E failure                    | Target the back _link_ by role, not by text                                                                                               |
 | First draft of the skeleton E2E step navigated around but asserted nothing                                     | Reading the diff before commit | Deleted it; replaced with a delayed request + explicit check that the skeleton appears, then is replaced by the chart                     |
 | Sidebar tabs were 2px shorter without the watchlist count, so the list jumped when you starred the first stock | Comparing screenshots          | Fixed tab height                                                                                                                          |
+| Mobile E2E clicked a row on a hidden tab (inactive tabs stay mounted in the web build)                         | E2E failure                    | Open the detail from the active tab; added to CLAUDE.md gotchas                                                                           |
+| Mobile Markets skeleton had no search bar, so rows would jump down when data arrived                           | Looking at the screenshot      | Search-bar placeholder in the skeleton                                                                                                    |
 | Simulation too volatile (a stock fell 10% in a minute)                                                         | Looking at the screenshot      | Lowered the demo volatility multiplier                                                                                                    |
 | Live dot clipped at the chart edge                                                                             | Looking at the screenshot      | Right padding in chart geometry                                                                                                           |
 
@@ -102,4 +105,5 @@ reviewer can run it the same way. That surfaced real issues no CI run would have
 - **Emulator setup.** Expo Go on the emulator was outdated and Expo upgraded it automatically; a fresh
   Android image needed a few minutes on first boot before it was responsive.
 - **Clarifying the brief.** The task didn't name a platform, and the role is frontend. I asked the team which
-  they preferred and, while waiting, built the web app on top of the same core so either answer is covered.
+  they preferred and, while waiting, built the web app on top of the same core. Their answer (React Native,
+  cross-platform even better) led to the final shape: mobile first, web on the same core, both tested end to end.
