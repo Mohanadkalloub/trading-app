@@ -1,0 +1,80 @@
+# Ticker — project memory for AI agents
+
+Read this before changing anything. It is the contract between humans and agents working in this repo.
+(`AGENTS.md` points here so Cursor, Codex and other tools get the same rules.)
+
+## What this is
+
+A live stock-tracking app: a stock list with streaming prices, a detail screen with a historical chart
+(1D → 5Y), and a persistent watchlist. Mock backend, real protocol.
+
+```
+packages/shared   API contract: domain types + WebSocket protocol + runtime validators
+apps/server       Node mock backend: REST (history, metadata) + WebSocket (live quotes)
+apps/mobile       Expo / React Native app (iOS, Android, web)
+```
+
+## Commands (run from the repo root)
+
+| Task                            | Command                                    |
+| ------------------------------- | ------------------------------------------ |
+| Run server + app                | `npm run dev`                              |
+| Run server + app in the browser | `npm run web`                              |
+| Everything CI runs              | `npm run verify`                           |
+| Tests for one workspace         | `npm test -w @ticker/mobile` (or server)   |
+| Add an Expo/native dependency   | `cd apps/mobile && npx expo install <pkg>` |
+
+## Definition of done
+
+A change is done when **`npm run verify` passes** (format, typecheck, lint, tests) and:
+
+- New logic has a unit test next to it (`*.test.ts`). Pure logic is extracted so it can be tested without rendering.
+- A contract change starts in `packages/shared` and is reflected on both sides in the same change.
+- UI changes were looked at (run `npm run web`, or a simulator) — not just compiled.
+- No new dependency without a one-line justification in the PR description.
+
+## Architecture rules
+
+1. **`packages/shared` is the single source of truth** for anything that crosses the network.
+   Never redeclare a `Quote`, `Stock`, `Range` or message shape in the app or server.
+2. **Validate at the boundary.** Untrusted input (socket messages on either side, REST query params) goes
+   through `parseClientMessage` / `parseServerMessage` / `isRange`. Malformed input is dropped, never thrown.
+3. **Server state vs client state are separate tools.**
+   - Request/response data (stock metadata, history) → TanStack Query, keys from `stockKeys`.
+   - Streaming quotes → `useQuotesStore` (Zustand), written only by `PriceSocket` and REST seeding.
+   - User state (watchlist) → persisted Zustand store.
+4. **Live data is subscribed, not global.** Components call `useLiveSubscription(symbols)` for what they
+   show; `PriceSocket` ref-counts. Lists subscribe to _visible rows only_.
+5. **Re-render budget:** a price tick must re-render only the components showing that symbol. Read quotes
+   with the per-symbol selector `useQuote(symbol)`; never select the whole `quotes` map in a component.
+6. **Feature folders.** `src/features/<feature>/` owns its components, hooks, stores and tests.
+   `src/ui/` holds feature-agnostic primitives and the theme. `src/app/` contains routes only — screens
+   compose features and hold no business logic.
+
+## Code conventions
+
+- TypeScript strict + `noUncheckedIndexedAccess`. No `any`; prefer `unknown` + a guard.
+- Colours, spacing and type come from `src/ui/theme.ts`. No hex codes in components.
+- Every screen handles loading, error and empty via `<StateView>`.
+- Interactive elements get `accessibilityRole` and `accessibilityLabel`.
+- The React Compiler lint rules are on: don't read `ref.current` during render.
+- Comments explain _why_, not _what_.
+
+## Gotchas we already hit (don't rediscover them)
+
+- **Expo SDK 58 / RN 0.88** — APIs move every SDK. Check `apps/mobile/AGENTS.md` and the versioned Expo
+  docs before using an Expo API from memory. `Tabs` now comes from `expo-router/js-tabs`.
+- **TypeScript 6 defaults `types` to `[]`.** Ambient types (`jest`, `node`) must be listed in tsconfig.
+- **`ViewToken` is now `ListViewToken`** in react-native's types.
+- **`<Link asChild>` + a function `style` loses the style on web**, and nests the row's star button
+  inside an anchor. Rows use `Pressable` + `router.push` instead.
+- `npx expo install` needs network access to api.expo.dev; offline, read versions from
+  `node_modules/expo/bundledNativeModules.json`.
+
+## Skills and commands available
+
+- `.claude/skills/add-api-endpoint` — add a REST endpoint end-to-end (shared → server → app hook).
+- `.claude/skills/add-feature` — add a feature folder + screen following the rules above.
+- `.claude/commands/verify.md` — `/verify`: run the full check and fix what fails.
+- `.claude/commands/review.md` — `/review`: review the current diff against this file.
+- `.claude/agents/reviewer.md` — read-only reviewer subagent used before opening a PR.

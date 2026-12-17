@@ -1,0 +1,72 @@
+# How this was built with AI
+
+I built this with **Claude** as a pair programmer (Claude Code-style agent with shell access), and I
+treated it like a fast junior–mid engineer: I own the architecture and the decisions, it drafts code,
+and nothing is trusted until it compiles, is tested, and has been looked at running.
+
+## The loop
+
+1. **Decide first, then prompt.** Before generating code I wrote down the shape of the system: three
+   workspaces, the shared contract, which state goes where. Those decisions became `CLAUDE.md`, so every
+   later prompt inherits them instead of me repeating them.
+2. **Contract → backend → app.** Types and the socket protocol first, so the compiler enforces the
+   agreement between server and app from the first line.
+3. **Small, verifiable steps.** After every step: typecheck, tests. After the UI: run it.
+4. **Verify the real thing.** Unit tests weren't enough — I exported the web build, ran it in headless
+   Chrome against the live mock server and scripted the user journeys (live ticks, star, watchlist
+   persistence across reload, range switching, chart scrubbing), checking screenshots and console errors.
+5. **Feed mistakes back.** Anything the AI got wrong that another agent could get wrong again went into the
+   "Gotchas" section of `CLAUDE.md`.
+
+## What the AI got wrong (and how it was caught)
+
+| Problem                                                                  | Caught by                 | Fix                                                      |
+| ------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------- |
+| Shared package loaded as CommonJS by the Node server                     | Smoke-running the server  | `"type": "module"` in `packages/shared`                  |
+| Assumed TS auto-loads `@types/jest`; TS 6 defaults `types` to `[]`       | Typecheck                 | Explicit `types` in tsconfig, added to Gotchas           |
+| Used `ViewToken`; RN 0.88 renamed it `ListViewToken`                     | Typecheck                 | Renamed, added to Gotchas                                |
+| Read `ref.current` during render (FlashingPrice, chart PanResponder)     | React Compiler lint rules | Derived state + plain responder props, no refs in render |
+| `<Link asChild>` dropped the row's style on web; star tap also navigated | **E2E run + screenshot**  | `Pressable` + `router.push`                              |
+| Simulation too volatile (a stock fell 10% in a minute)                   | Looking at the screenshot | Lowered the demo volatility multiplier                   |
+| Live dot clipped at the chart edge                                       | Looking at the screenshot | Right padding in chart geometry                          |
+
+The two layout bugs passed typecheck, lint and every unit test. That's why "look at it running" is part
+of the definition of done in `CLAUDE.md`.
+
+## Representative prompts
+
+> Design a monorepo for a live stock tracker: Expo app, Node mock backend with a real WebSocket, and a
+> shared package that owns every type crossing the network. Propose the folder layout and the WS protocol
+> (subscribe/unsubscribe/snapshot/batched quotes/ping). Don't write code yet.
+
+> Implement `PriceSocket`: ref-counted subscriptions, exponential backoff with jitter, replay
+> subscriptions on reconnect, heartbeat to detect dead connections. Inject the socket factory so it's
+> testable with fake timers. Then write the tests.
+
+> The history endpoint must never disagree with the live ticker. Generate history backwards from the live
+> price, seeded per (symbol, range, time bucket) so it's stable between requests, and for 1D pin the
+> first point to the previous close.
+
+> Review this diff against CLAUDE.md as if you didn't write it. Bugs first.
+
+## The AI setup committed in this repo
+
+| File                                      | Purpose                                                             |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `CLAUDE.md`                               | Project memory: architecture rules, conventions, definition of done |
+| `AGENTS.md`                               | Points other tools (Cursor, Codex…) to the same rules               |
+| `apps/mobile/AGENTS.md`                   | Expo's own guidance: don't trust training data for Expo APIs        |
+| `.claude/settings.json`                   | Safe command allowlist, denies destructive commands, format hook    |
+| `.claude/hooks/format-edited-file.mjs`    | Auto-formats every file the agent edits (cross-platform)            |
+| `.claude/skills/add-api-endpoint`         | Repeatable recipe: contract → server → test → client → hook         |
+| `.claude/skills/add-feature`              | Repeatable recipe for a new feature folder + screen                 |
+| `.claude/commands/verify.md`, `review.md` | `/verify` and `/review` slash commands                              |
+| `.claude/agents/reviewer.md`              | Read-only reviewer subagent with a fixed checklist                  |
+
+## Tools
+
+- **Claude** (agentic, with shell) — scaffolding, implementation, tests, review passes.
+- **TypeScript strict, ESLint (expo + React Compiler rules), Prettier** — the guardrails the AI must satisfy.
+- **Vitest** (shared, server), **Jest + jest-expo** (app).
+- **Playwright + headless Chrome** — end-to-end check of the exported web build.
+- **GitHub Actions** — the same `npm run verify` on every push.
