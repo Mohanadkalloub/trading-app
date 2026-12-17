@@ -1,79 +1,96 @@
 # Ticker
 
-A small, real-time stock tracking app: live prices over a WebSocket, historical charts from 1D to 5Y,
-and a persistent watchlist. Built with Expo (iOS, Android and web) and a Node mock backend that
-behaves like a real one.
+A small, real-time trading app: live prices over a WebSocket, historical charts from 1D to 5Y, and a
+persistent watchlist.
 
-| Markets                                  | Watchlist                                    | Detail (1D)                               | Scrubbing the 1Y chart                         |
-| ---------------------------------------- | -------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |
-| ![Markets](docs/screenshots/markets.png) | ![Watchlist](docs/screenshots/watchlist.png) | ![Detail](docs/screenshots/detail-1d.png) | ![Scrub](docs/screenshots/detail-1y-scrub.png) |
+The main deliverable is a **responsive web app (Next.js)**. The same backend and the same client logic also
+power a **React Native (Expo) app**, to show the architecture holds across platforms.
+
+![Web app: stock detail with live price and chart](docs/screenshots/web-detail.png)
+
+| Watchlist overview                     | Inspecting the chart                                        | Phone: list                                        | Phone: detail                                          |
+| -------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ |
+| ![Home](docs/screenshots/web-home.png) | ![Chart inspection](docs/screenshots/web-chart-inspect.png) | ![Phone list](docs/screenshots/web-phone-list.png) | ![Phone detail](docs/screenshots/web-phone-detail.png) |
 
 ## Run it
 
-**Requirements:** Node 20+ (22 recommended, see `.nvmrc`), npm 10+. To run on a phone, install
-**Expo Go** from the App Store / Play Store. Nothing else.
+**Requirements:** Node 20+ (22 recommended, see `.nvmrc`) and npm 10+.
 
 ```bash
 npm install
-npm run server     # terminal 1 — mock backend on :4000
-npm run mobile     # terminal 2 — Expo dev server (QR code + key shortcuts)
+npm run server     # terminal 1 — mock backend (REST + WebSocket) on :4000
+npm run web        # terminal 2 — web app on http://localhost:3000
 ```
 
-Use two terminals: Expo needs its own interactive terminal for the QR code and the `a` / `i` / `w`
-shortcuts. Then:
+Open http://localhost:3000. Resize the window to see the phone layout.
 
-- **Phone:** scan the QR code with Expo Go (Android) or the Camera app (iOS). Phone and computer must be on
-  the same Wi-Fi. The app finds the server automatically through the Metro host address.
-- **Android emulator / iOS simulator:** press `a` or `i` in terminal 2 (Android Studio / Xcode required).
-- **Browser only:** `npm run web` starts both in one terminal and serves the app at http://localhost:8081.
+<details>
+<summary><b>Optional: the React Native app</b></summary>
 
-On Windows, if the app says it can't reach the server, allow **Node.js** on private networks in
-Windows Firewall.
+Install **Expo Go** on a phone, or have Android Studio / Xcode for a simulator.
 
-If your network blocks LAN traffic, point the app at the server explicitly:
-`EXPO_PUBLIC_API_URL=http://<your-ip>:4000 npm run mobile`.
+```bash
+npm run server     # terminal 1
+npm run mobile     # terminal 2 — scan the QR code, or press a / i for a simulator
+```
+
+Phone and computer must be on the same Wi-Fi. On Windows, if the app can't reach the server, allow
+**Node.js** on private networks in Windows Firewall.
+
+</details>
 
 ### Checks
 
 ```bash
 npm run verify     # prettier, typecheck, lint, unit tests (what CI runs)
-npm run build:web  # export the web build
-npm run e2e        # end-to-end smoke test of the web build in Chrome against the live server
+npm run build      # production build of the web app
+npm run e2e        # end-to-end test of that build in Chrome, desktop + phone viewports
 ```
 
 Server knobs: `PORT` (4000), `TICK_MS` (1000), `MOCK_LATENCY_MS` (250, artificial REST latency so
-loading states are real).
+loading states are real). The web app finds the server on the same host at port 4000; override with
+`NEXT_PUBLIC_API_URL`.
 
 ## What it does
 
-- **Stock list** — 20 stocks with name, live price, day change and a green/red flash on every tick. Search by
-  symbol or name. Pull to refresh.
-- **Stock detail** — live price, change for the selected range, an area chart for 1D / 1W / 1M / 3M / 1Y / 5Y
-  with touch-and-drag scrubbing (shows the price and date under your finger), previous close and range
-  high/low. On 1D, a dashed line marks the previous close.
-- **Watchlist** — star from the list, the detail header or the watchlist itself. Persists across restarts.
-- **Connection status** — a "Live / Reconnecting" badge; the socket reconnects on its own and pauses
-  while the app is in the background.
+- **Stock list** — name, live price and day change, with a green/red flash on every tick. Search by symbol or
+  name; switch between all stocks and your watchlist.
+- **Stock detail** — live price, change over the selected range, and an area chart for 1D / 1W / 1M / 3M / 1Y /
+  5Y. Hover, drag (touch) or use the **arrow keys** to inspect any point. On 1D, a dashed line marks the
+  previous close. The previous range stays on screen (dimmed) while the next one loads.
+- **Watchlist** — star from the list, the detail page or a watchlist card. The home page shows your
+  watchlist as live cards. Persists across reloads.
+- **Responsive** — master–detail side by side on desktop; one pane at a time on phones, driven by the URL,
+  so back/forward and deep links (`/stocks/TSLA`) just work.
+- **Connection status** — a "Live / Reconnecting" badge. The socket reconnects on its own and pauses while
+  the tab is hidden.
 
 ## Architecture
 
 ```
-packages/shared   The API contract: domain types, the WebSocket protocol, runtime validators
+packages/shared   API contract: domain types, WebSocket protocol, runtime validators
+packages/core     Client logic shared by web + mobile: live feed, stores, data hooks, chart maths,
+                  formatting, design tokens. No react-native / expo / next imports allowed.
 apps/server       Mock backend — REST for metadata & history, WebSocket for live quotes
-apps/mobile       Expo Router app
-  src/app/          routes only (thin screens)
-  src/features/     live/ stocks/ chart/ watchlist/ — each owns its state, UI and tests
-  src/ui/           theme and feature-agnostic primitives
+apps/web          Next.js App Router app (the main deliverable)
+apps/mobile       Expo Router app (same backend, same core)
 ```
 
 ```
-              REST  /api/stocks, /api/stocks/:symbol/history?range=1Y
-  ┌────────┐ ───────────────────────────────────────────────▶ ┌───────────┐
-  │  App   │      WS /ws  subscribe → snapshot → quotes…       │  Server   │
-  │        │ ◀═══════════════════════════════════════════════▶ │  Market   │
-  └────────┘                                                   │ simulator │
-   TanStack Query (REST)   Zustand quotes store (WS)           └───────────┘
-   Zustand + AsyncStorage (watchlist)
+                 REST  /api/stocks, /api/stocks/:symbol/history?range=1Y
+  ┌──────────────┐ ─────────────────────────────────────────────▶ ┌───────────┐
+  │ web / mobile │      WS /ws  subscribe → snapshot → quotes…      │  Server   │
+  │  (UI only)   │ ◀═════════════════════════════════════════════▶ │  market   │
+  └──────┬───────┘                                                 │ simulator │
+         │ uses                                                    └───────────┘
+  ┌──────▼──────────────────────────────────────────────┐
+  │ @ticker/core  PriceSocket · quotes store · queries  │
+  │               watchlist store · chart geometry      │
+  └──────┬──────────────────────────────────────────────┘
+         │ uses
+  ┌──────▼────────┐
+  │ @ticker/shared│  types + protocol + validators (also used by the server)
+  └───────────────┘
 ```
 
 ### WebSocket protocol
@@ -92,79 +109,82 @@ apps/mobile       Expo Router app
 
 ## Decisions and trade-offs
 
-**A real WebSocket server instead of an in-app mock.** The brief allowed mocking; I mocked the _data_,
-not the transport. That means reconnects, dropped connections, backpressure and the protocol are exercised
-for real, and swapping in a real market-data provider only touches `apps/server`.
+**Web first, platform logic second.** Everything that isn't UI lives in `packages/core`: the socket client,
+the stores, the data hooks, the chart maths. The web and mobile apps are thin UI layers over it, and inject
+what differs (API URL, storage, how "app is hidden" is detected). Adding a platform means writing screens, not
+re-implementing real-time logic.
 
-**A shared contract package.** Types and message validators live in `packages/shared`, used by both sides.
-Changing a shape breaks the compile on both ends until they agree. Every message from the network is
-validated at runtime too — TypeScript types don't protect you from a bad payload.
+**A real WebSocket server instead of an in-app mock.** The brief allowed mocking; I mocked the _data_, not the
+transport. Reconnects, dropped connections, backpressure and the protocol are exercised for real, and swapping
+in a real market-data provider only touches `apps/server`.
 
-**Subscriptions follow the screen.** The list subscribes only to rows currently visible
-(`onViewableItemsChanged`); the detail screen subscribes to its one symbol. `PriceSocket` ref-counts, so
-two screens asking for AAPL share one subscription. With 20 mock stocks this is overkill; with thousands
-it's what keeps the phone and the server alive.
+**A shared contract package.** Types and message validators in `packages/shared` are used by both sides, so a
+shape change breaks the compile on both ends until they agree. Every network message is also validated at
+runtime — TypeScript types don't protect you from a bad payload.
 
-**Re-render budget: one tick, one row.** Live quotes live in a Zustand store keyed by symbol and each row
-reads its own quote with a per-symbol selector. The store only replaces objects that changed and ignores
-quotes older than what it has (so a slow REST response can't overwrite a newer socket price).
+**Subscriptions follow the screen.** The list subscribes only to rows in view (IntersectionObserver on web,
+`onViewableItemsChanged` on mobile). `PriceSocket` ref-counts, so the list, the watchlist cards and the detail
+page asking for AAPL share one subscription. With 20 mock stocks it's overkill; with thousands it's what keeps
+the browser and the server healthy.
 
-**The right tool for each kind of state.**
-REST data → TanStack Query (caching, retries, `keepPreviousData` so switching ranges doesn't flash a
-spinner). Streaming data → a small store fed by the socket. User data → a persisted store. Mixing these
-into one global store is the usual way these apps get hard to change.
+**Re-render budget: one tick, one row.** Quotes live in a store keyed by symbol and each row reads its own
+quote through a per-symbol selector. The store only replaces objects that changed and ignores quotes older
+than the one it has, so a slow REST response can't overwrite a newer socket price.
 
-**Resilient connection.** Exponential backoff with jitter (no thundering herd when a server restarts),
-subscriptions replayed after reconnect, an app-level heartbeat to detect half-open sockets (common on
-mobile networks), disconnect in the background and reconnect in the foreground. The server also pings
-clients and drops slow consumers rather than buffering unbounded data.
+**The right tool for each kind of state.** Request/response data → TanStack Query (cache, retries,
+`keepPreviousData` so switching ranges doesn't flash a spinner). Streaming data → a small Zustand store fed by
+the socket. User data → a persisted Zustand store (localStorage on web, AsyncStorage on mobile).
+
+**Server components where they help, client components where it's live.** The shell and routes are rendered
+by Next; everything that streams is a client component. The watchlist rehydrates after mount so server and
+client render the same HTML (no hydration mismatch).
+
+**Resilient connection.** Exponential backoff with jitter (no thundering herd after a server restart),
+subscriptions replayed after reconnect, a heartbeat to detect half-open sockets, and pause/resume when the
+tab is hidden. The server pings clients too and drops slow consumers rather than buffering unbounded data.
 
 **Believable mock data.** Prices follow geometric Brownian motion (moves proportional to price, never
 negative). History is generated backwards from the live price, so the chart always ends exactly where the
-ticker is. It's seeded per symbol/range/time-bucket, so it's stable between requests, and the 1D series
+ticker is. It's seeded per symbol/range/time bucket, so it's stable between requests, and the 1D series
 starts at the previous close, so the chart agrees with the day's change.
 
-**Watchlist is on the device.** There are no user accounts, so the watchlist is persisted locally. The store
-is the only place that knows that; replacing it with an API-backed optimistic cache wouldn't touch any
-component.
+**Own chart over a charting library.** One area chart with inspection was ~150 lines of SVG, and its maths is
+a pure, unit-tested function shared with mobile. A library becomes worth it once we need candles, volume,
+indicators or zoom/pan (then: Lightweight Charts on web).
 
-**Own chart over a chart library.** One chart type with scrubbing was ~100 lines on `react-native-svg`, runs
-in Expo Go and on web, and its maths is a pure function with unit tests. A charting library would be the
-right call once we need candles, volume, indicators or 60fps gestures (then: `victory-native` on Skia +
-Reanimated + Gesture Handler, which needs a development build).
+**Accessible by default.** Semantic landmarks and lists, real links for navigation (middle-click and
+"open in new tab" work), `aria-pressed` stars, a keyboard-operable chart (`role="slider"` with a spoken
+value), visible focus rings, and `prefers-reduced-motion` respected. No nested interactive elements.
 
-**Expo + Expo Router.** Fastest path to iOS, Android and web from one codebase, file-based routing with
-typed routes, and nobody needs Xcode or Android Studio to run it.
-
-**Dark, number-first UI.** Tabular digits so prices don't jitter, colour reserved for direction, a live
-status badge, and real loading / error / empty states on every screen.
+**CSS Modules + design tokens.** Colours are defined once in `@ticker/core` and exposed to CSS as custom
+properties, so web and mobile can't drift apart. No UI kit: the brief asked for a UI I'd put my name on.
 
 ### Not done (and what I'd do next)
 
-- Real market data provider + market hours (closed-market state, pre/after-hours).
+- Deploy: the web app on Vercel and the WebSocket server on a host that supports long-lived connections
+  (Fly.io / Render), so reviewers get a link.
+- Real market data provider and market hours (closed-market state).
 - Accounts and a server-side watchlist with optimistic updates.
-- Virtualise and server-side search for a full exchange listing.
-- Component tests with React Native Testing Library and a Maestro flow on real devices.
-- Sparkline per row, price alerts, and i18n/RTL.
-- Error reporting (Sentry) and analytics.
+- Virtualised list and server-side search for a full exchange listing.
+- Component tests (React Testing Library) and visual regression on the key screens.
+- Sparklines per row, price alerts, i18n/RTL.
 
 ## Testing
 
-| Layer      | Tool                | Covers                                                                    |
-| ---------- | ------------------- | ------------------------------------------------------------------------- |
-| Contract   | Vitest              | Message validation, rejects malformed/oversized input                     |
-| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration |
-| App logic  | Jest (jest-expo)    | Socket reconnect/backoff/ref-counting, store race handling, chart maths   |
-| End to end | Playwright + Chrome | Live ticks, starring, persistence, navigation, ranges, scrubbing          |
-| CI         | GitHub Actions      | `npm run verify` + web export on every push                               |
+| Layer      | Tool                | Covers                                                                                   |
+| ---------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| Contract   | Vitest              | Message validation; rejects malformed/oversized input                                    |
+| Core       | Vitest              | Socket reconnect/backoff/ref-counting, store races, chart maths, persistence             |
+| Server     | Vitest              | Price model invariants, history consistency, REST + WebSocket integration                |
+| End to end | Playwright + Chrome | Live ticks, starring, persistence, routing, ranges, mouse + keyboard chart, phone layout |
+| CI         | GitHub Actions      | `npm run verify`, web build, mobile bundle, E2E on every push                            |
 
 ## How I worked with AI
 
-AI was used throughout, deliberately and with guardrails. The setup is committed: `CLAUDE.md` (project
-rules every agent reads), skills in `.claude/skills`, `/verify` and `/review` commands, a reviewer
-subagent, and a hook that formats every file the agent edits. The full write-up — the loop I used, real
-prompts, and a table of what the AI got wrong and how each mistake was caught — is in
-**[docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md)**.
+AI was used throughout, deliberately and with guardrails. The setup is committed: `CLAUDE.md` (project rules
+every agent reads), skills in `.claude/skills`, `/verify` and `/review` commands, a reviewer subagent, and a
+hook that formats every file the agent edits. The full write-up — the loop I used, real prompts, and a table of
+what the AI got wrong and how each mistake was caught — is in **[docs/AI_WORKFLOW.md](docs/AI_WORKFLOW.md)**.
 
 ---
 

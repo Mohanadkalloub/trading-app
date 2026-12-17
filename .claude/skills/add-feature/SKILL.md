@@ -1,6 +1,6 @@
 ---
 name: add-feature
-description: Scaffold a new feature (feature folder, store or queries, components, route and tests) in the Ticker mobile app following its architecture rules. Use when adding a screen or a user-facing capability such as alerts, portfolio or search history.
+description: Add a user-facing feature to Ticker (core logic + web UI, optionally mobile) following its architecture rules. Use when adding a screen or capability such as alerts, portfolio or search history.
 ---
 
 # Add a feature
@@ -17,18 +17,18 @@ description: Scaffold a new feature (feature folder, store or queries, component
 ## Layout
 
 ```
-apps/mobile/src/features/<feature>/
-  <Feature>Store.ts | queries.ts     state
-  <Component>.tsx                     UI owned by the feature
-  <logic>.ts + <logic>.test.ts       pure logic, unit tested
-apps/mobile/src/app/<route>.tsx      thin screen: compose, don't compute
+packages/core/src/<feature>/      state + pure logic + *.test.ts (no react-native / expo / next)
+apps/web/src/components/          <Component>.tsx + <Component>.module.css
+apps/web/src/app/<route>/page.tsx thin route: compose, don't compute
+apps/mobile/src/features/...      only if the feature ships on mobile too
 ```
 
 ## Checklist
 
 - [ ] Loading, error and empty states use `<StateView>`.
-- [ ] Theme tokens only (`src/ui/theme.ts`); numbers use `typography.numeric`.
-- [ ] Lists use `StockList` or follow its pattern (stable callbacks, `getItemLayout`, visible-only subscriptions).
-- [ ] Accessibility roles/labels on every pressable.
+- [ ] Tokens only (`var(--color-*)` on web, `src/ui/theme.ts` on mobile); prices use tabular digits (`.num`).
+- [ ] Lists follow `StockList`: memoised rows, per-symbol selectors, visible-only subscriptions.
+- [ ] Streaming UI is a client component; server components import only `@ticker/core/tokens`.
+- [ ] Semantic HTML, keyboard access, labels on icon buttons, no nested interactive elements.
 - [ ] Unit tests for any non-trivial logic.
-- [ ] `npm run verify` passes and you looked at it running (`npm run web`).
+- [ ] `npm run verify` and `npm run build && npm run e2e` pass, and you looked at it on desktop and phone widths.

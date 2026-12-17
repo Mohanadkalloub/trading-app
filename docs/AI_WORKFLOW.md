@@ -11,26 +11,33 @@ and nothing is trusted until it compiles, is tested, and has been looked at runn
    later prompt inherits them instead of me repeating them.
 2. **Contract → backend → app.** Types and the socket protocol first, so the compiler enforces the
    agreement between server and app from the first line.
-3. **Small, verifiable steps.** After every step: typecheck, tests. After the UI: run it.
-4. **Verify the real thing.** Unit tests weren't enough — I exported the web build, ran it in headless
+3. **Platform last.** When the role turned out to be web-focused, the real-time logic moved into
+   `packages/core` and the Next.js app became a thin UI over it. The mobile app kept working on the same
+   core, which is the best evidence that the architecture is right.
+4. **Small, verifiable steps.** After every step: typecheck, tests. After the UI: run it.
+5. **Verify the real thing.** Unit tests weren't enough — I exported the web build, ran it in headless
    Chrome against the live mock server and scripted the user journeys (live ticks, star, watchlist
-   persistence across reload, range switching, chart scrubbing), checking screenshots and console errors.
-5. **Feed mistakes back.** Anything the AI got wrong that another agent could get wrong again went into the
+   persistence across reload, range switching, mouse and keyboard chart inspection, phone layout),
+   checking screenshots and console errors. That script is committed (`npm run e2e`) and runs in CI.
+6. **Feed mistakes back.** Anything the AI got wrong that another agent could get wrong again went into the
    "Gotchas" section of `CLAUDE.md`.
 
 ## What the AI got wrong (and how it was caught)
 
-| Problem                                                                  | Caught by                 | Fix                                                      |
-| ------------------------------------------------------------------------ | ------------------------- | -------------------------------------------------------- |
-| Shared package loaded as CommonJS by the Node server                     | Smoke-running the server  | `"type": "module"` in `packages/shared`                  |
-| Assumed TS auto-loads `@types/jest`; TS 6 defaults `types` to `[]`       | Typecheck                 | Explicit `types` in tsconfig, added to Gotchas           |
-| Used `ViewToken`; RN 0.88 renamed it `ListViewToken`                     | Typecheck                 | Renamed, added to Gotchas                                |
-| Read `ref.current` during render (FlashingPrice, chart PanResponder)     | React Compiler lint rules | Derived state + plain responder props, no refs in render |
-| `<Link asChild>` dropped the row's style on web; star tap also navigated | **E2E run + screenshot**  | `Pressable` + `router.push`                              |
-| Star button nested inside the row button (`<button>` in `<button>`)      | Running in dev mode (web) | Star moved beside the row's pressable                    |
-| One-command `npm run dev` hid Expo's QR code and shortcuts               | Running it on Windows     | Two terminals: `npm run server` + `npm run mobile`       |
-| Simulation too volatile (a stock fell 10% in a minute)                   | Looking at the screenshot | Lowered the demo volatility multiplier                   |
-| Live dot clipped at the chart edge                                       | Looking at the screenshot | Right padding in chart geometry                          |
+| Problem                                                                                    | Caught by                 | Fix                                                                                                                                       |
+| ------------------------------------------------------------------------------------------ | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared package loaded as CommonJS by the Node server                                       | Smoke-running the server  | `"type": "module"` in `packages/shared`                                                                                                   |
+| Assumed TS auto-loads `@types/jest`; TS 6 defaults `types` to `[]`                         | Typecheck                 | Explicit `types` in tsconfig, added to Gotchas                                                                                            |
+| Used `ViewToken`; RN 0.88 renamed it `ListViewToken`                                       | Typecheck                 | Renamed, added to Gotchas                                                                                                                 |
+| Read `ref.current` during render (FlashingPrice, chart PanResponder)                       | React Compiler lint rules | Derived state + plain responder props, no refs in render                                                                                  |
+| `<Link asChild>` dropped the row's style on web; star tap also navigated                   | **E2E run + screenshot**  | `Pressable` + `router.push`                                                                                                               |
+| Star button nested inside the row button (`<button>` in `<button>`)                        | Running in dev mode (web) | Star moved beside the row's pressable                                                                                                     |
+| One-command `npm run dev` hid Expo's QR code and shortcuts                                 | Running it on Windows     | Two terminals: `npm run server` + `npm run mobile`                                                                                        |
+| Server `layout.tsx` imported the `@ticker/core` barrel → client code in a server component | `next build`              | `@ticker/core/tokens` entry point + `'use client'` on the provider                                                                        |
+| A stock seemed frozen in screenshots while others moved                                    | Looking at the screenshot | Inspected WebSocket frames vs DOM: no bug, a quiet stretch in the simulation. Made the E2E check _any_ row changing instead of one symbol |
+| E2E clicked a hidden duplicate "All stocks" control on the phone layout                    | E2E failure               | Target the back _link_ by role, not by text                                                                                               |
+| Simulation too volatile (a stock fell 10% in a minute)                                     | Looking at the screenshot | Lowered the demo volatility multiplier                                                                                                    |
+| Live dot clipped at the chart edge                                                         | Looking at the screenshot | Right padding in chart geometry                                                                                                           |
 
 The layout and nesting bugs passed typecheck, lint and every unit test. That's why "look at it running" is part
 of the definition of done in `CLAUDE.md`.
@@ -48,6 +55,10 @@ of the definition of done in `CLAUDE.md`.
 > The history endpoint must never disagree with the live ticker. Generate history backwards from the live
 > price, seeded per (symbol, range, time bucket) so it's stable between requests, and for 1D pin the
 > first point to the previous close.
+
+> The role is frontend web. Move everything that isn't UI into a platform-agnostic package, inject what
+> differs per platform (API URL, storage, app-hidden lifecycle), keep the mobile app green, then build a
+> responsive Next.js master–detail UI on top. The chart must be usable with a keyboard.
 
 > Review this diff against CLAUDE.md as if you didn't write it. Bugs first.
 
@@ -69,6 +80,7 @@ of the definition of done in `CLAUDE.md`.
 
 - **Claude** (agentic, with shell) — scaffolding, implementation, tests, review passes.
 - **TypeScript strict, ESLint (expo + React Compiler rules), Prettier** — the guardrails the AI must satisfy.
-- **Vitest** (shared, server), **Jest + jest-expo** (app).
-- **Playwright + headless Chrome** — end-to-end check of the exported web build.
+- **Next.js 16** (web) and **Expo SDK 58** (mobile) on one shared core.
+- **Vitest** (shared, core, server).
+- **Playwright + headless Chrome** — end-to-end check of the web build, desktop and phone viewports.
 - **GitHub Actions** — the same `npm run verify` on every push.

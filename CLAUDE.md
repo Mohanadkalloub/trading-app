@@ -6,23 +6,29 @@ Read this before changing anything. It is the contract between humans and agents
 ## What this is
 
 A live stock-tracking app: a stock list with streaming prices, a detail screen with a historical chart
-(1D → 5Y), and a persistent watchlist. Mock backend, real protocol.
+(1D → 5Y), and a persistent watchlist. Mock backend, real protocol. The web app is the main deliverable;
+the mobile app proves the shared core works across platforms.
 
 ```
 packages/shared   API contract: domain types + WebSocket protocol + runtime validators
+packages/core     Client logic shared by web + mobile (feed, stores, queries, chart maths, tokens)
 apps/server       Node mock backend: REST (history, metadata) + WebSocket (live quotes)
-apps/mobile       Expo / React Native app (iOS, Android, web)
+apps/web          Next.js 16 App Router (main deliverable)
+apps/mobile       Expo SDK 58 / React Native app
 ```
 
 ## Commands (run from the repo root)
 
-| Task                              | Command                                    |
-| --------------------------------- | ------------------------------------------ |
-| Run backend / app (two terminals) | `npm run server` / `npm run mobile`        |
-| Run server + app in the browser   | `npm run web`                              |
-| Everything CI runs                | `npm run verify`                           |
-| Tests for one workspace           | `npm test -w @ticker/mobile` (or server)   |
-| Add an Expo/native dependency     | `cd apps/mobile && npx expo install <pkg>` |
+| Task                                   | Command                                        |
+| -------------------------------------- | ---------------------------------------------- |
+| Backend (always, in its own terminal)  | `npm run server`                               |
+| Web app (http://localhost:3000)        | `npm run web`                                  |
+| Mobile app (Expo, own terminal)        | `npm run mobile`                               |
+| Everything CI runs                     | `npm run verify`                               |
+| End-to-end check of the web app        | `npm run build && npm run e2e`                 |
+| Tests for one workspace                | `npm test -w @ticker/core` (or server, shared) |
+| Add an Expo/native dependency          | `cd apps/mobile && npx expo install <pkg>`     |
+| Next.js docs for the installed version | `node_modules/next/dist/docs/`                 |
 
 ## Definition of done
 
@@ -30,7 +36,8 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 
 - New logic has a unit test next to it (`*.test.ts`). Pure logic is extracted so it can be tested without rendering.
 - A contract change starts in `packages/shared` and is reflected on both sides in the same change.
-- UI changes were looked at (run `npm run web`, or a simulator) — not just compiled.
+- UI changes were looked at (`npm run web`, and a simulator for mobile) — not just compiled.
+  For web, `npm run e2e` must pass.
 - No new dependency without a one-line justification in the PR description.
 
 ## Architecture rules
@@ -47,16 +54,22 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
    show; `PriceSocket` ref-counts. Lists subscribe to _visible rows only_.
 5. **Re-render budget:** a price tick must re-render only the components showing that symbol. Read quotes
    with the per-symbol selector `useQuote(symbol)`; never select the whole `quotes` map in a component.
-6. **Feature folders.** `src/features/<feature>/` owns its components, hooks, stores and tests.
-   `src/ui/` holds feature-agnostic primitives and the theme. `src/app/` contains routes only — screens
-   compose features and hold no business logic.
+6. **Logic in `packages/core`, UI in the apps.** Anything that isn't rendering (socket, stores, data
+   hooks, maths, formatting, tokens) goes in core with a Vitest test. Core must not import react-native,
+   expo or next; platform differences (URL, storage, lifecycle) are injected by the app.
+7. **Routes are thin.** `src/app/` (both apps) only composes components. In `apps/web`, anything that
+   streams is a client component; server components must import tokens via `@ticker/core/tokens`,
+   never the `@ticker/core` barrel (it contains client-only React code).
 
 ## Code conventions
 
 - TypeScript strict + `noUncheckedIndexedAccess`. No `any`; prefer `unknown` + a guard.
-- Colours, spacing and type come from `src/ui/theme.ts`. No hex codes in components.
+- Colours come from `@ticker/core` tokens (web: `var(--color-*)` CSS properties; mobile: `src/ui/theme.ts`).
+  No hex codes in components.
 - Every screen handles loading, error and empty via `<StateView>`.
-- Interactive elements get `accessibilityRole` and `accessibilityLabel`.
+- Accessibility: web uses semantic HTML, real links for navigation, `aria-*` on custom controls and keyboard
+  support for anything you can do with a pointer; mobile uses `accessibilityRole` / `accessibilityLabel`.
+- Web styles: CSS Modules next to the component. No inline styles except for computed values.
 - The React Compiler lint rules are on: don't read `ref.current` during render.
 - Comments explain _why_, not _what_.
 
@@ -71,13 +84,17 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - **No nested pressables.** A button inside a button renders `<button>` in `<button>` on web (a dev-mode
   error) and confuses screen readers. Put secondary actions (the star) _beside_ the row's pressable.
 - **Don't run Expo under `concurrently`.** It loses its TTY: no QR code and no `a`/`i` shortcuts.
+- **Next server components + barrel files:** importing `@ticker/core` from `layout.tsx` pulled client-only
+  React code into a server component and broke the build. Use the `@ticker/core/tokens` entry point.
+- **Persisted stores on web must skip hydration** and rehydrate after mount, or server and client HTML differ.
+- **Next 16:** `params` is a Promise in pages/layouts; Turbopack is the default; ESLint uses flat config.
 - `npx expo install` needs network access to api.expo.dev; offline, read versions from
   `node_modules/expo/bundledNativeModules.json`.
 
 ## Skills and commands available
 
-- `.claude/skills/add-api-endpoint` — add a REST endpoint end-to-end (shared → server → app hook).
-- `.claude/skills/add-feature` — add a feature folder + screen following the rules above.
+- `.claude/skills/add-api-endpoint` — add a REST endpoint end-to-end (shared → server → core hook → UI).
+- `.claude/skills/add-feature` — add a feature (core logic + web UI, optionally mobile) following the rules above.
 - `.claude/commands/verify.md` — `/verify`: run the full check and fix what fails.
 - `.claude/commands/review.md` — `/review`: review the current diff against this file.
 - `.claude/agents/reviewer.md` — read-only reviewer subagent used before opening a PR.

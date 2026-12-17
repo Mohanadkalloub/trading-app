@@ -1,6 +1,6 @@
 ---
 name: add-api-endpoint
-description: Add or change a REST endpoint end-to-end in Ticker — shared contract, mock server route, server test, app API client and TanStack Query hook. Use whenever the app needs new data from the backend.
+description: Add or change a REST endpoint end-to-end in Ticker — shared contract, mock server route, server test, core API client and TanStack Query hook, then the UI. Use whenever the web or mobile app needs new data from the backend.
 ---
 
 # Add an API endpoint
@@ -21,19 +21,22 @@ compiler tell you what's still missing.
 - Add a test in `app.test.ts` (happy path + one invalid input) and, if logic is non-trivial, a unit test
   for the domain module.
 
-## 3. App client — `apps/mobile/src/features/<feature>/api.ts`
+## 3. API client — `packages/core/src/stocks/api.ts`
 
-- Add a method to the feature's API object using the shared `get<T>()` helper. Pass the `AbortSignal`.
+- Add a method to the object returned by `createStocksApi`, using the `get<T>()` helper. Pass the `AbortSignal`.
 
-## 4. Query hook — `apps/mobile/src/features/<feature>/queries.ts`
+## 4. Query hook — `packages/core/src/stocks/queries.ts`
 
-- Add a key to the feature's key factory (e.g. `stockKeys`). Never inline query keys.
+- Add a key to `stockKeys`. Never inline query keys.
+- Add the hook inside `createStockQueries` and return it. Each app re-exports it from `src/lib/stocks.ts`.
 - Choose `staleTime` deliberately and leave a comment saying why.
 - If the response contains quotes, seed `useQuotesStore` with them (see `useStocks`).
+- Add a Vitest test in core for any non-trivial transformation.
 
 ## 5. Verify
 
-Run `npm run verify`. Then run `npm run web` and check the screen that uses the data.
+Run `npm run verify`. Then `npm run server` + `npm run web` and check the screen that uses the data;
+finish with `npm run build && npm run e2e`.
 
 ## Don't
 

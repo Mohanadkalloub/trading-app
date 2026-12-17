@@ -1,52 +1,54 @@
-// End-to-end smoke test of the exported web build against the running mock server.
-// Usage: npm run e2e   (starts the server and a static file server itself)
+// End-to-end smoke test of the production web build against the running mock server.
+// Usage: npm run build && npm run e2e
 //
-// Uses your installed Google Chrome (playwright-core, no browser download).
+// Uses your installed Google Chrome via playwright-core (no browser download).
 // Set CHROME_PATH to point at a different Chromium binary.
 import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
 import { chromium } from 'playwright-core';
 
-const DIST = 'apps/mobile/dist';
+const APP = 'http://localhost:3000';
 const SHOTS = process.env.SCREENSHOTS ?? 'docs/screenshots';
-const APP = 'http://localhost:8082';
+const isWin = process.platform === 'win32';
 
+const ok = (msg) => console.log(`✓ ${msg}`);
 const fail = (msg) => {
   console.error(`✗ ${msg}`);
   process.exitCode = 1;
 };
-const ok = (msg) => console.log(`✓ ${msg}`);
 
-// 1. Mock backend
-const server = spawn('npm', ['start', '-w', '@ticker/server'], {
-  env: { ...process.env, PORT: '4000', MOCK_LATENCY_MS: '0' },
-  stdio: 'ignore',
-  shell: process.platform === 'win32',
-  detached: process.platform !== 'win32', // own process group, so we can stop npm *and* tsx
-});
-const stopServer = () => {
-  try {
-    if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/t', '/f']);
-    else process.kill(-server.pid);
-  } catch {
-    // already gone
-  }
-};
-
-// 2. Static server for the exported web build (SPA fallback to index.html)
-if (!existsSync(DIST)) {
-  console.error(`Build missing. Run: npm run build:web`);
-  process.exit(1);
+/** Start an npm script in its own process group so we can stop it (and its children) cleanly. */
+function run(args, env = {}) {
+  const child = spawn('npm', args, {
+    env: { ...process.env, ...env },
+    stdio: 'ignore',
+    shell: isWin,
+    detached: !isWin,
+  });
+  return () => {
+    try {
+      if (isWin) spawn('taskkill', ['/pid', String(child.pid), '/t', '/f']);
+      else process.kill(-child.pid);
+    } catch {
+      // already stopped
+    }
+  };
 }
-const types = { '.js': 'text/javascript', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png' };
-const web = createServer((req, res) => {
-  let file = join(DIST, decodeURIComponent(req.url.split('?')[0]));
-  if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
-  res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(res);
-}).listen(8082);
+
+async function waitFor(url, timeoutMs = 30_000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      if ((await fetch(url)).ok) return;
+    } catch {
+      // not up yet
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`${url} did not start within ${timeoutMs / 1000}s`);
+}
+
+const stopServer = run(['start', '-w', '@ticker/server'], { PORT: '4000', MOCK_LATENCY_MS: '0' });
+const stopWeb = run(['start', '-w', '@ticker/web']);
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH,
@@ -55,60 +57,91 @@ const browser = await chromium.launch({
 });
 
 try {
-  await new Promise((r) => setTimeout(r, 2500));
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await waitFor('http://localhost:4000/health');
+  await waitFor(APP);
+
+  // ---------- Desktop ----------
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
   await page.goto(APP);
-  await page.waitForSelector('text=AAPL', { timeout: 20_000 });
+  await page.waitForSelector('li[data-symbol="AAPL"]', { timeout: 20_000 });
   await page.waitForSelector('text=Live', { timeout: 10_000 });
   ok('stock list rendered and socket is live');
 
-  const firstPrice = () => page.locator('text=/\\$[0-9,]+\\.[0-9]{2}/').first().innerText();
-  const prices = new Set();
-  for (let i = 0; i < 8; i++) {
-    prices.add(await firstPrice());
-    await page.waitForTimeout(1000);
-  }
-  prices.size > 1 ? ok(`prices update live (${[...prices].join(' → ')})`) : fail('prices did not change');
-  await page.screenshot({ path: `${SHOTS}/markets.png` });
+  // Any row changing proves live updates (a single symbol can legitimately sit still for a few seconds).
+  const snapshot = () => page.locator('li[data-symbol] .num').allInnerTexts();
+  const before = (await snapshot()).join('|');
+  await page.waitForTimeout(3000);
+  before !== (await snapshot()).join('|') ? ok('prices update live') : fail('no price changed in 3s');
 
-  await page.getByLabel('Add AAPL to watchlist').click();
-  await page.getByLabel('Add NVDA to watchlist').click();
+  for (const s of ['NVDA', 'AAPL', 'TSLA']) await page.getByLabel(`Add ${s} to watchlist`).click();
   page.url() === `${APP}/` ? ok('starring does not navigate') : fail(`star click navigated to ${page.url()}`);
+  await page.waitForSelector('text=Your watchlist');
+  (await page.locator('main li').count()) === 3
+    ? ok('watchlist overview shows 3 cards')
+    : fail('watchlist cards');
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/web-home.png` });
 
-  await page.getByText('Watchlist', { exact: true }).last().click();
-  await page.waitForTimeout(1000);
-  await page.screenshot({ path: `${SHOTS}/watchlist.png` });
-
-  await page.getByLabel('Apple Inc., AAPL').last().click();
+  await page.getByLabel('Apple Inc., AAPL').first().click();
   await page.waitForSelector('text=Previous close');
-  await page.waitForTimeout(2000);
-  ok('detail screen opened');
-  await page.screenshot({ path: `${SHOTS}/detail-1d.png` });
+  page.url().endsWith('/stocks/AAPL') ? ok('detail route opened') : fail(`unexpected url ${page.url()}`);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${SHOTS}/web-detail.png` });
 
   await page.getByRole('tab', { name: '1Y' }).click();
   await page.waitForSelector('text=1Y high');
-  const chart = await page.getByLabel(/Price chart/).boundingBox();
-  await page.mouse.move(chart.x + chart.width * 0.35, chart.y + 100);
-  await page.mouse.down();
-  await page.mouse.move(chart.x + chart.width * 0.4, chart.y + 100);
-  await page.screenshot({ path: `${SHOTS}/detail-1y-scrub.png` });
-  await page.mouse.up();
-  ok('range switch and chart scrubbing');
+  const chart = page.getByRole('slider');
+  const box = await chart.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${SHOTS}/web-chart-inspect.png` });
+  await page.mouse.move(0, 0);
 
-  await page.goto(`${APP}/watchlist`);
-  await page.waitForTimeout(2000);
-  (await page.getByText('NVDA', { exact: true }).count())
+  await chart.focus();
+  await page.keyboard.press('Home');
+  const valuetext = await chart.getAttribute('aria-valuetext');
+  /on \w{3} \d+, \d{4}/.test(valuetext ?? '')
+    ? ok(`keyboard inspection works ("${valuetext}")`)
+    : fail(`keyboard inspection: ${valuetext}`);
+
+  await page.goto(APP);
+  await page.waitForSelector('text=Your watchlist');
+  (await page.locator('main li').count()) === 3
     ? ok('watchlist persisted across reload')
     : fail('watchlist lost after reload');
 
-  errors.length ? fail(`page errors: ${errors.join(' | ')}`) : ok('no page errors');
+  errors.length ? fail(`console errors: ${errors.join(' | ')}`) : ok('no console errors (desktop)');
+
+  // ---------- Phone ----------
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  const phoneErrors = [];
+  phone.on('pageerror', (e) => phoneErrors.push(String(e)));
+  await phone.goto(APP);
+  await phone.waitForSelector('li[data-symbol="AAPL"]');
+  (await phone.locator('main').isVisible())
+    ? fail('phone home should show only the list')
+    : ok('phone: list-only home');
+  await phone.waitForTimeout(1000);
+  await phone.screenshot({ path: `${SHOTS}/web-phone-list.png` });
+  await phone.getByLabel('Tesla Inc., TSLA').click();
+  await phone.waitForSelector('text=Previous close');
+  (await phone.locator('aside').isVisible())
+    ? fail('phone detail should hide the list')
+    : ok('phone: detail-only view');
+  await phone.waitForTimeout(1000);
+  await phone.screenshot({ path: `${SHOTS}/web-phone-detail.png` });
+  await phone.getByRole('link', { name: 'All stocks' }).click();
+  await phone.waitForSelector('li[data-symbol="AAPL"]');
+  ok('phone: back to list');
+  phoneErrors.length ? fail(`page errors (phone): ${phoneErrors.join(' | ')}`) : ok('no page errors (phone)');
 } catch (e) {
   fail(e.message);
 } finally {
   await browser.close();
-  web.close();
+  stopWeb();
   stopServer();
 }

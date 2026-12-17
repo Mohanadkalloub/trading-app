@@ -19,8 +19,14 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Format, typecheck, lint, test
+      - name: Format, typecheck, lint, unit tests
         run: npm run verify
-      - name: Web bundle builds
+      - name: Build web app
+        run: npm run build
+      - name: End-to-end (Chrome, desktop + phone)
+        run: npm run e2e
+        env:
+          SCREENSHOTS: /tmp
+      - name: Mobile bundle builds
         run: npx expo export --platform web --output-dir dist
         working-directory: apps/mobile
