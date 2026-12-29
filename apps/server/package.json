@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "@trading-app/shared": "*",
-    "ws": "^8.23.3"
+    "ws": "^8.23.3",
+    "@trading-app/market": "*"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

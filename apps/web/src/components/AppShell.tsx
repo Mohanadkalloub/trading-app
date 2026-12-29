@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ConnectionBadge } from './ConnectionBadge';
+import { DemoBadge } from './DemoBadge';
 import styles from './AppShell.module.css';
 import { StockList } from './StockList';
 import { ThemeToggle } from './ThemeToggle';
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span>Trading App</span>
         </Link>
         <div className={styles.actions}>
+          <DemoBadge />
           <ConnectionBadge />
           <ThemeToggle />
         </div>

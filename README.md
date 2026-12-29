@@ -7,6 +7,9 @@ It is **cross-platform**: a **React Native (Expo) app** for iOS and Android, and
 (Next.js)**. Both are thin UI layers over one shared core (live feed, stores, data hooks, chart maths), so the
 real-time logic is written once.
 
+**Live demo (web):** _add your Vercel URL here_. The hosted demo runs the market simulator inside the
+browser (see [Hosted demo](#hosted-demo-no-server)); run it locally for the real WebSocket server.
+
 | Mobile: markets (dark)                          | Mobile: detail (dark)                         | Mobile: markets (light)                                     | Mobile: detail (light)                                    | Mobile: loading                                   |
 | ----------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
 | ![Markets](docs/screenshots/mobile-markets.png) | ![Detail](docs/screenshots/mobile-detail.png) | ![Markets light](docs/screenshots/mobile-light-markets.png) | ![Detail light](docs/screenshots/mobile-light-detail.png) | ![Skeleton](docs/screenshots/mobile-skeleton.png) |
@@ -53,10 +56,23 @@ Resize the window to see the phone layout. To point at another server, set `NEXT
 npm run verify                              # prettier, typecheck, lint, unit tests (what CI runs)
 npm run build:mobile && npm run e2e:mobile  # React Native app, end to end, phone viewport, both themes
 npm run build && npm run e2e                # web app, end to end, desktop + phone viewports
+npm run e2e:demo                            # web app in demo mode, same checks with no server running
 ```
 
 Server knobs: `PORT` (4000), `TICK_MS` (1000), `MOCK_LATENCY_MS` (250, artificial REST latency so
 loading states are real).
+
+### Hosted demo (no server)
+
+Static hosts like Vercel can't keep a WebSocket server running, so the web app has a **demo mode**: the same
+market simulator, REST routes and WebSocket protocol run in the browser, plugged in through the two
+transport seams the client already has (`fetch` for REST, `createSocket` for the live feed). Everything above
+the transport (PriceSocket, stores, queries, UI) is the same code as against the real server, and a
+**Demo** badge says so.
+
+- Mode is automatic: `localhost` / LAN addresses use the server, any other host uses demo mode.
+- Force it with `NEXT_PUBLIC_BACKEND=demo|server` or `?backend=demo` in the URL.
+- Deploying on Vercel: import the repo, set **Root Directory** to `apps/web`, keep the Next.js preset.
 
 ## What it does
 
@@ -86,7 +102,9 @@ Platform-specific touches:
 packages/shared   API contract: domain types, WebSocket protocol, runtime validators
 packages/core     Client logic shared by web + mobile: live feed, stores, data hooks, chart maths,
                   formatting, design tokens. No react-native / expo / next imports allowed.
-apps/server       Mock backend — REST for metadata & history, WebSocket for live quotes
+packages/market   Market simulator + REST routes + WebSocket session logic, runtime-agnostic.
+                  Served over the network by apps/server, or in-memory for the hosted demo.
+apps/server       Mock backend — Node transport (HTTP, ws, heartbeats) around packages/market
 apps/web          Next.js App Router app (the main deliverable)
 apps/mobile       Expo Router app (same backend, same core)
 ```
@@ -132,6 +150,13 @@ how "app is hidden" is detected). Adding a platform means writing screens, not r
 **A real WebSocket server instead of an in-app mock.** The brief allowed mocking; I mocked the _data_, not the
 transport. Reconnects, dropped connections, backpressure and the protocol are exercised for real, and swapping
 in a real market-data provider only touches `apps/server`.
+
+**A hosted demo without forking the logic.** A shareable link needed hosting, and serverless platforms can't
+hold WebSocket connections. Rather than a separate "fake" code path, the simulator, routes and protocol
+session moved into `packages/market`, which `apps/server` serves over the network and the web app can run
+in-memory. The client already took `fetch` and the socket factory as injected dependencies, so demo mode is a
+transport swap: the same PriceSocket, stores and UI run against it, and the same E2E suite passes in both
+modes. Locally and in development the real server is still the default.
 
 **A shared contract package.** Types and message validators in `packages/shared` are used by both sides, so a
 shape change breaks the compile on both ends until they agree. Every network message is also validated at

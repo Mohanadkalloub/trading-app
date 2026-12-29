@@ -12,7 +12,8 @@ the primary deliverable and the web app shares the same core.
 ```
 packages/shared   API contract: domain types + WebSocket protocol + runtime validators
 packages/core     Client logic shared by web + mobile (feed, stores, queries, chart maths, tokens)
-apps/server       Node mock backend: REST (history, metadata) + WebSocket (live quotes)
+packages/market   Market simulator, REST routes, WS session logic + in-memory backend (hosted demo)
+apps/server       Node transport around packages/market: HTTP + WebSocket (heartbeat, backpressure)
 apps/web          Next.js 16 App Router
 apps/mobile       Expo SDK 58 / React Native app (primary deliverable)
 ```
@@ -27,6 +28,7 @@ apps/mobile       Expo SDK 58 / React Native app (primary deliverable)
 | Everything CI runs                     | `npm run verify`                                    |
 | End-to-end, mobile app                 | `npm run build:mobile && npm run e2e:mobile`        |
 | End-to-end, web app                    | `npm run build && npm run e2e`                      |
+| End-to-end, web demo mode (no server)  | `npm run e2e:demo`                                  |
 | Tests for one workspace                | `npm test -w @trading-app/core` (or server, shared) |
 | Add an Expo/native dependency          | `cd apps/mobile && npx expo install <pkg>`          |
 | Next.js docs for the installed version | `node_modules/next/dist/docs/`                      |
@@ -112,3 +114,10 @@ A change is done when **`npm run verify` passes** (format, typecheck, lint, test
 - `.claude/commands/verify.md` — `/verify`: run the full check and fix what fails.
 - `.claude/commands/review.md` — `/review`: review the current diff against this file.
 - `.claude/agents/reviewer.md` — read-only reviewer subagent used before opening a PR.
+
+## Demo mode (hosted web)
+
+- Backend behaviour (routes, protocol, simulation) lives in `packages/market`, never in `apps/server`,
+  so the server and the in-browser demo can't drift. `apps/server` only adds Node transport concerns.
+- `apps/web/src/lib/backend.ts` is the only place that chooses the transport; UI code never checks the mode
+  (the `DemoBadge` is the exception, by design).

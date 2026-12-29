@@ -1,13 +1,19 @@
 // End-to-end smoke test of the production web build against the running mock server.
 // Usage: npm run build && npm run e2e
 //
+// --demo (npm run e2e:demo): rebuilds the web app in demo mode and runs the same checks with
+// NO mock server, the way the hosted demo (Vercel) runs: the market simulates in the browser.
+//
 // Uses your installed Google Chrome via playwright-core (no browser download).
 // Set CHROME_PATH to point at a different Chromium binary.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { chromium } from 'playwright-core';
 
 const APP = 'http://localhost:3000';
-const SHOTS = process.env.SCREENSHOTS ?? 'docs/screenshots';
+const DEMO = process.argv.includes('--demo');
+// Demo runs don't overwrite the README screenshots.
+const SHOTS = process.env.SCREENSHOTS ?? (DEMO ? tmpdir() : 'docs/screenshots');
 const isWin = process.platform === 'win32';
 
 const ok = (msg) => console.log(`✓ ${msg}`);
@@ -47,7 +53,18 @@ async function waitFor(url, timeoutMs = 30_000) {
   throw new Error(`${url} did not start within ${timeoutMs / 1000}s`);
 }
 
-const stopServer = run(['start', '-w', '@trading-app/server'], { PORT: '4000', MOCK_LATENCY_MS: '0' });
+if (DEMO) {
+  const build = spawnSync('npm', ['run', 'build', '-w', '@trading-app/web'], {
+    env: { ...process.env, NEXT_PUBLIC_BACKEND: 'demo' },
+    stdio: 'inherit',
+    shell: isWin,
+  });
+  if (build.status !== 0) process.exit(build.status ?? 1);
+}
+
+const stopServer = DEMO
+  ? () => {}
+  : run(['start', '-w', '@trading-app/server'], { PORT: '4000', MOCK_LATENCY_MS: '0' });
 const stopWeb = run(['start', '-w', '@trading-app/web']);
 
 const browser = await chromium.launch({
@@ -57,7 +74,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  await waitFor('http://localhost:4000/health');
+  if (!DEMO) await waitFor('http://localhost:4000/health');
   await waitFor(APP);
 
   // ---------- Desktop ----------
@@ -70,6 +87,11 @@ try {
   await page.waitForSelector('li[data-symbol="AAPL"]', { timeout: 20_000 });
   await page.waitForSelector('text=Live', { timeout: 10_000 });
   ok('stock list rendered and socket is live');
+  if (DEMO) {
+    (await page.getByText('Demo', { exact: true }).isVisible())
+      ? ok('demo badge shown (no server running)')
+      : fail('demo badge missing');
+  }
 
   // Any row changing proves live updates (a single symbol can legitimately sit still for a few seconds).
   const snapshot = () => page.locator('li[data-symbol] .num').allInnerTexts();
@@ -129,18 +151,21 @@ try {
   await page.getByRole('button', { name: 'Switch to dark theme' }).click();
 
   // Skeletons: slow the first chart request down and check the placeholder is shown in its place.
-  const cold = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
-  await cold.route('**/history?range=1D', async (route) => {
-    await new Promise((r) => setTimeout(r, 2000));
-    await route.continue();
-  });
-  await cold.goto(`${APP}/stocks/AMD`);
-  await cold.waitForSelector('[aria-label="Loading chart"]', { timeout: 5000 });
-  ok('chart skeleton shown while history loads');
-  await cold.screenshot({ path: `${SHOTS}/web-skeleton.png` });
-  await cold.waitForSelector('[role="slider"]', { timeout: 10_000 });
-  ok('skeleton replaced by the chart');
-  await cold.close();
+  // (Demo mode has no network requests to intercept, so this check needs the real server.)
+  if (!DEMO) {
+    const cold = await browser.newPage({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
+    await cold.route('**/history?range=1D', async (route) => {
+      await new Promise((r) => setTimeout(r, 2000));
+      await route.continue();
+    });
+    await cold.goto(`${APP}/stocks/AMD`);
+    await cold.waitForSelector('[aria-label="Loading chart"]', { timeout: 5000 });
+    ok('chart skeleton shown while history loads');
+    await cold.screenshot({ path: `${SHOTS}/web-skeleton.png` });
+    await cold.waitForSelector('[role="slider"]', { timeout: 10_000 });
+    ok('skeleton replaced by the chart');
+    await cold.close();
+  }
 
   errors.length ? fail(`console errors: ${errors.join(' | ')}`) : ok('no console errors (desktop)');
 

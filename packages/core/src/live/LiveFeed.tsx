@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PriceSocket } from './PriceSocket';
+import { PriceSocket, type SocketLike } from './PriceSocket';
 import { useQuotesStore } from './quotesStore';
 
 /**
@@ -19,16 +19,20 @@ const LiveFeedContext = createContext<PriceSocket | null>(null);
 export function LiveFeedProvider({
   url,
   lifecycle,
+  createSocket,
   children,
 }: {
   url: string;
   lifecycle?: Lifecycle;
+  /** Override the transport, e.g. the in-memory demo backend. Defaults to a real WebSocket. */
+  createSocket?: (url: string) => SocketLike;
   children: ReactNode;
 }) {
   const [socket] = useState(
     () =>
       new PriceSocket({
         url,
+        createSocket,
         onQuotes: (quotes) => useQuotesStore.getState().apply(quotes),
         onStatus: (status) => useQuotesStore.getState().setStatus(status),
       }),

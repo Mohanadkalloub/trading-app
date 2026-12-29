@@ -33,3 +33,7 @@ jobs:
         run: npm run e2e
         env:
           SCREENSHOTS: /tmp
+      - name: End-to-end, web app in demo mode (no server, as hosted on Vercel)
+        run: npm run e2e:demo
+        env:
+          SCREENSHOTS: /tmp
