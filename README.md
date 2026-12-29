@@ -7,7 +7,9 @@ It is **cross-platform**: a **React Native (Expo) app** for iOS and Android, and
 (Next.js)**. Both are thin UI layers over one shared core (live feed, stores, data hooks, chart maths), so the
 real-time logic is written once.
 
-**Live demo (web):** https://trading-app-gilt-pi.vercel.app/ The hosted demo runs the market simulator inside the
+**Live demo (web): https://trading-app-gilt-pi.vercel.app/**
+
+The hosted demo runs the market simulator inside the
 browser (see [Hosted demo](#hosted-demo-no-server)); run it locally for the real WebSocket server.
 
 | Mobile: markets (dark)                          | Mobile: detail (dark)                         | Mobile: markets (light)                                     | Mobile: detail (light)                                    | Mobile: loading                                   |
