@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LiveFeedProvider, type Lifecycle } from '@trading-app/core';
 import { useEffect, useState, type ReactNode } from 'react';
+import { createBackendSocket } from '@/lib/backend';
 import { WS_URL } from '@/lib/config';
 import { useWatchlistStore } from '@/lib/watchlist';
 
@@ -27,7 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LiveFeedProvider url={WS_URL} lifecycle={visibilityLifecycle}>
+      <LiveFeedProvider url={WS_URL} lifecycle={visibilityLifecycle} createSocket={createBackendSocket}>
         {children}
       </LiveFeedProvider>
     </QueryClientProvider>

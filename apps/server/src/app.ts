@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { createHttpHandler } from './http';
-import { Market, type MarketOptions } from './market';
+import { Market, type MarketOptions } from '@trading-app/market';
 import { attachPriceSocket } from './socket';
 
 export interface AppOptions {
